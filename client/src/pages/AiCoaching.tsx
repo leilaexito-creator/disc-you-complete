@@ -131,7 +131,10 @@ class IntelligentAI {
       saudacao: [
         'Oi! Tudo bem? Estou aqui para conversar e ajudar no que precisar. Como posso te ajudar hoje?',
         'Olá! Que legal você estar aqui. Vamos conversar sobre o que está em sua mente?',
-        'E aí! Tudo certo? Estou à disposição para qualquer coisa que você queira discutir.'
+        'E aí! Tudo certo? Estou à disposição para qualquer coisa que você queira discutir.',
+        'Bom dia! Que legal você estar aqui! Como posso ajudar você hoje?',
+        'Boa tarde! Tudo bem com você? Estou aqui para conversar sobre qualquer coisa!',
+        'Boa noite! Que legal você estar aqui. Vamos conversar?'
       ],
       carreira: [
         'Carreira é realmente importante! Muitas pessoas passam a vida inteira trabalhando, então é essencial encontrar algo que faça sentido. Qual é sua situação atual? Está satisfeito com o que faz?',
@@ -178,7 +181,7 @@ class IntelligentAI {
 
     // Detectar tipo de mensagem
     let responseType = 'padrao';
-    if (message.match(/oi|olá|opa|e aí|tudo bem|opa|hey|hi/)) responseType = 'saudacao';
+    if (message.match(/oi|olá|opa|e aí|tudo bem|opa|hey|hi|bom dia|boa tarde|boa noite|boa noite|buenos días|buenos días|buenas tardes|buenos días|bonjour|bonsoir|guten morgen|guten tag|buongiorno|buonasera|おはよう|こんにちは|こんばんは/i)) responseType = 'saudacao';
     else if (this.context.carreira > 0) responseType = 'carreira';
     else if (this.context.desenvolvimento > 0) responseType = 'desenvolvimento';
     else if (this.context.pessoal > 0) responseType = 'pessoal';
