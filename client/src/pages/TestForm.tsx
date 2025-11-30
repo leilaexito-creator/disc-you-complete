@@ -11,31 +11,8 @@ export default function TestForm() {
     email: '',
     whatsapp: ''
   });
-
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const validateForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Nome é obrigatório';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email é obrigatório';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Email inválido';
-    }
-
-    if (!formData.whatsapp.trim()) {
-      newErrors.whatsapp = 'WhatsApp é obrigatório';
-    } else if (!/^\d{10,15}$/.test(formData.whatsapp.replace(/\D/g, ''))) {
-      newErrors.whatsapp = 'WhatsApp inválido (use apenas números)';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
@@ -54,10 +31,36 @@ export default function TestForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
-    if (validateForm()) {
-      setUserData(formData);
-      window.location.href = '/test';
+    
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = 'Nome é obrigatório';
     }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email é obrigatório';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Email inválido';
+    }
+
+    if (!formData.whatsapp.trim()) {
+      newErrors.whatsapp = 'WhatsApp é obrigatório';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // Se passou na validação, salvar dados e ir para teste
+    setIsSubmitting(true);
+    setUserData(formData);
+    
+    // Delay para garantir que o estado foi atualizado
+    setTimeout(() => {
+      window.location.href = '/test';
+    }, 100);
   };
 
   return (
@@ -84,6 +87,7 @@ export default function TestForm() {
               value={formData.name}
               onChange={handleChange}
               placeholder="Digite seu nome completo"
+              disabled={isSubmitting}
               className={`w-full px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                 errors.name
                   ? 'border-red-500 focus:border-red-600'
@@ -106,6 +110,7 @@ export default function TestForm() {
               value={formData.email}
               onChange={handleChange}
               placeholder="seu.email@exemplo.com"
+              disabled={isSubmitting}
               className={`w-full px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                 errors.email
                   ? 'border-red-500 focus:border-red-600'
@@ -132,6 +137,7 @@ export default function TestForm() {
                 value={formData.whatsapp}
                 onChange={handleChange}
                 placeholder="11 99999-9999"
+                disabled={isSubmitting}
                 className={`flex-1 px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                   errors.whatsapp
                     ? 'border-red-500 focus:border-red-600'
@@ -160,15 +166,17 @@ export default function TestForm() {
               type="button"
               onClick={() => window.location.href = '/'}
               variant="outline"
+              disabled={isSubmitting}
               className="flex-1 border-teal-300 text-teal-700 hover:bg-teal-50 py-3 text-lg"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg font-bold"
+              disabled={isSubmitting}
+              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg font-bold disabled:opacity-50"
             >
-              Começar Teste →
+              {isSubmitting ? '⏳ Iniciando...' : 'Começar Teste →'}
             </Button>
           </div>
         </form>
