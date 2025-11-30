@@ -114,6 +114,18 @@ class ConversationalAI {
     const message = userMessage.toLowerCase();
     this.addMessage('user', userMessage);
 
+    // Detecção de saudações
+    const saudacoes = ['oi', 'olá', 'opa', 'e aí', 'bom dia', 'boa tarde', 'boa noite', 'boa madrugada', 'tudo bem', 'como vai', 'hey', 'hi', 'hello', 'buenos días', 'buenas tardes', 'bonjour', 'guten morgen', 'ciao', 'konnichiwa', '你好'];
+    if (saudacoes.some(s => message.includes(s))) {
+      const respostaSaudacao = [
+        `Oi! Tudo bem com você? Que legal você estar aqui! 😊 Em que posso ajudá-lo?`,
+        `Olá! Bem-vindo! Estou aqui para conversar com você sobre o que quiser - carreira, desenvolvimento pessoal, desafios, sonhos... Qual é seu maior interesse agora?`,
+        `E aí! Tudo certo? Fico feliz em conversar com você. Qual é o assunto que você gostaria de explorar?`,
+        `Opa! Que legal você estar aqui! Como posso ajudá-lo neste momento?`
+      ];
+      return respostaSaudacao[Math.floor(Math.random() * respostaSaudacao.length)];
+    }
+
     if (message.includes('como posso chamar você') || message.includes('qual é seu nome') || message.includes('quem é você')) {
       return `Ótima pergunta! Você pode me chamar de IA Assistente, ou simplesmente conversar comigo como se fosse um amigo. Não tenho um nome específico, mas estou aqui para ouvir e ajudar com o que você precisar. ${this.userName ? `E você, ${this.userName}, qual é seu maior objetivo agora?` : 'Como você se chama?'}`;
     }
