@@ -3,16 +3,17 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTest } from '@/contexts/TestContext';
+import { useLocation } from 'wouter';
 
 export default function TestForm() {
   const { setUserData } = useTest();
+  const [, setLocation] = useLocation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     whatsapp: ''
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
@@ -34,33 +35,36 @@ export default function TestForm() {
     
     const newErrors: Record<string, string> = {};
 
-    if (!formData.name.trim()) {
+    // Validação simples
+    if (!formData.name || formData.name.trim().length === 0) {
       newErrors.name = 'Nome é obrigatório';
     }
 
-    if (!formData.email.trim()) {
+    if (!formData.email || formData.email.trim().length === 0) {
       newErrors.email = 'Email é obrigatório';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!formData.email.includes('@')) {
       newErrors.email = 'Email inválido';
     }
 
-    if (!formData.whatsapp.trim()) {
+    if (!formData.whatsapp || formData.whatsapp.trim().length === 0) {
       newErrors.whatsapp = 'WhatsApp é obrigatório';
     }
 
+    // Se há erros, mostrar e retornar
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    // Se passou na validação, salvar dados e ir para teste
-    setIsSubmitting(true);
-    setUserData(formData);
-    
-    // Delay para garantir que o estado foi atualizado
-    setTimeout(() => {
-      window.location.href = '/test';
-    }, 100);
+    // Salvar dados no contexto
+    setUserData({
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      whatsapp: formData.whatsapp.trim()
+    });
+
+    // Navegar para teste
+    setLocation('/test');
   };
 
   return (
@@ -87,7 +91,6 @@ export default function TestForm() {
               value={formData.name}
               onChange={handleChange}
               placeholder="Digite seu nome completo"
-              disabled={isSubmitting}
               className={`w-full px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                 errors.name
                   ? 'border-red-500 focus:border-red-600'
@@ -110,7 +113,6 @@ export default function TestForm() {
               value={formData.email}
               onChange={handleChange}
               placeholder="seu.email@exemplo.com"
-              disabled={isSubmitting}
               className={`w-full px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                 errors.email
                   ? 'border-red-500 focus:border-red-600'
@@ -137,7 +139,6 @@ export default function TestForm() {
                 value={formData.whatsapp}
                 onChange={handleChange}
                 placeholder="11 99999-9999"
-                disabled={isSubmitting}
                 className={`flex-1 px-4 py-3 text-lg border-2 rounded-lg focus:outline-none transition-colors ${
                   errors.whatsapp
                     ? 'border-red-500 focus:border-red-600'
@@ -164,19 +165,17 @@ export default function TestForm() {
           <div className="flex gap-4 pt-6">
             <Button
               type="button"
-              onClick={() => window.location.href = '/'}
+              onClick={() => setLocation('/')}
               variant="outline"
-              disabled={isSubmitting}
               className="flex-1 border-teal-300 text-teal-700 hover:bg-teal-50 py-3 text-lg"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting}
-              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg font-bold disabled:opacity-50"
+              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg font-bold"
             >
-              {isSubmitting ? '⏳ Iniciando...' : 'Começar Teste →'}
+              Começar Teste →
             </Button>
           </div>
         </form>
