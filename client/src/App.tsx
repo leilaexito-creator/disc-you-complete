@@ -4,7 +4,9 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch } from 'wouter';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { TestProvider } from './contexts/TestContext';
 import Home from './pages/Home';
+import TestForm from './pages/TestForm';
 import DiscTest from './pages/DiscTest';
 import DiscResults from './pages/DiscResults';
 import Professions from './pages/Professions';
@@ -120,6 +122,7 @@ function Router({ currentLang }: { currentLang: Language }) {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/test-form" component={TestForm} />
       <Route path="/test" component={DiscTest} />
       <Route path="/results" component={DiscResults} />
       <Route path="/professions" component={Professions} />
@@ -139,12 +142,14 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Layout currentLang={currentLang} onLanguageChange={setCurrentLang}>
-            <Router currentLang={currentLang} />
-          </Layout>
-        </TooltipProvider>
+        <TestProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Layout currentLang={currentLang} onLanguageChange={setCurrentLang}>
+              <Router currentLang={currentLang} />
+            </Layout>
+          </TooltipProvider>
+        </TestProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

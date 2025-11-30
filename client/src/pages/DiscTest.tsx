@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { discQuestions, DiscStage, DiscProfile } from '@/data/disc-questions';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useTest } from '@/contexts/TestContext';
 
 interface TestState {
   stage: DiscStage;
@@ -35,11 +36,19 @@ const OPTION_PROFILES: DiscProfile[][] = [
 ];
 
 export default function DiscTest() {
+  const { userData, answers, setAnswers, blockScores, setBlockScores, discScores, setDiscScores } = useTest();
+
+  // Redirecionar para formulário se não houver dados do usuário
+  useEffect(() => {
+    if (!userData) {
+      window.location.href = '/test-form';
+    }
+  }, [userData]);
   const [testState, setTestState] = useState<TestState>({
     stage: 'natural',
     currentQuestion: 0,
-    answers: {},
-    scores: { D: 0, I: 0, S: 0, C: 0 },
+    answers: answers,
+    scores: discScores,
     completed: false
   });
 
@@ -83,12 +92,15 @@ export default function DiscTest() {
     const questionId = currentQuestion.id;
     const profile = OPTION_PROFILES[optionIndex % 4][optionIndex];
 
+    const newAnswers = {
+      ...answers,
+      [questionId]: optionIndex
+    };
+
+    setAnswers(newAnswers);
     setTestState(prev => ({
       ...prev,
-      answers: {
-        ...prev.answers,
-        [questionId]: optionIndex
-      }
+      answers: newAnswers
     }));
 
     // Auto-advance to next question after selection
@@ -143,11 +155,22 @@ export default function DiscTest() {
 
   const calculateScores = () => {
     const scores: Record<DiscProfile, number> = { D: 0, I: 0, S: 0, C: 0 };
+    const blockScoresData = { natural: 0, adapted: 0, values: 0, psychological: 0 };
 
-    Object.entries(testState.answers).forEach(([questionIdStr, optionIndex]) => {
+    Object.entries(answers).forEach(([questionIdStr, optionIndex]) => {
+      const questionId = parseInt(questionIdStr);
       const profile = OPTION_PROFILES[optionIndex % 4][optionIndex];
       scores[profile as DiscProfile]++;
+
+      // Calcular scores por bloco
+      if (questionId <= 24) blockScoresData.natural++;
+      else if (questionId <= 48) blockScoresData.adapted++;
+      else if (questionId <= 66) blockScoresData.values++;
+      else blockScoresData.psychological++;
     });
+
+    setDiscScores(scores);
+    setBlockScores(blockScoresData);
 
     setTestState(prev => ({
       ...prev,
@@ -162,16 +185,45 @@ export default function DiscTest() {
         <div className="max-w-4xl mx-auto">
           <Card className="p-8 border-2 border-teal-200">
             <h1 className="text-4xl font-bold text-teal-900 mb-6">Teste Concluído! 🎉</h1>
-            <div className="grid grid-cols-4 gap-4 mb-8">
-              {(['D', 'I', 'S', 'C'] as DiscProfile[]).map(profile => (
-                <div key={profile} className="text-center p-4 bg-teal-100 rounded-lg">
-                  <div className="text-5xl font-bold text-teal-700 mb-2">
-                    {testState.scores[profile]}
-                  </div>
-                  <div className="text-xl font-semibold text-teal-900">{profile}</div>
+            
+            {/* Scores por Bloco */}
+            <div className="mb-8 p-6 bg-teal-50 rounded-lg border-2 border-teal-200">
+              <h2 className="text-2xl font-bold text-teal-900 mb-4">Resultados por Bloco</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 bg-white rounded-lg border border-teal-200">
+                  <p className="text-sm text-teal-600 font-semibold">Natural (24Q)</p>
+                  <p className="text-3xl font-bold text-teal-700">{blockScores.natural}</p>
                 </div>
-              ))}
+                <div className="p-4 bg-white rounded-lg border border-teal-200">
+                  <p className="text-sm text-teal-600 font-semibold">Adaptado (24Q)</p>
+                  <p className="text-3xl font-bold text-teal-700">{blockScores.adapted}</p>
+                </div>
+                <div className="p-4 bg-white rounded-lg border border-teal-200">
+                  <p className="text-sm text-teal-600 font-semibold">Valores (18Q)</p>
+                  <p className="text-3xl font-bold text-teal-700">{blockScores.values}</p>
+                </div>
+                <div className="p-4 bg-white rounded-lg border border-teal-200">
+                  <p className="text-sm text-teal-600 font-semibold">Psicológico (16Q)</p>
+                  <p className="text-3xl font-bold text-teal-700">{blockScores.psychological}</p>
+                </div>
+              </div>
             </div>
+
+            {/* Scores DISC */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-teal-900 mb-4">Perfil DISC</h2>
+              <div className="grid grid-cols-4 gap-4 mb-8">
+                {(['D', 'I', 'S', 'C'] as DiscProfile[]).map(profile => (
+                  <div key={profile} className="text-center p-4 bg-teal-100 rounded-lg">
+                    <div className="text-5xl font-bold text-teal-700 mb-2">
+                      {discScores[profile]}
+                    </div>
+                    <div className="text-xl font-semibold text-teal-900">{profile}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <Button 
               onClick={() => window.location.href = '/results'}
               className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg"
@@ -184,7 +236,7 @@ export default function DiscTest() {
     );
   }
 
-  const isAnswered = currentQuestion.id in testState.answers;
+  const isAnswered = currentQuestion.id in answers;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-8">
@@ -219,7 +271,7 @@ export default function DiscTest() {
                 key={index}
                 onClick={() => handleAnswerSelect(index)}
                 className={`w-full p-4 text-left rounded-lg border-2 transition-all ${
-                  isAnswered && testState.answers[currentQuestion.id] === index
+                  isAnswered && answers[currentQuestion.id] === index
                     ? 'border-teal-600 bg-teal-100 text-teal-900 font-semibold'
                     : 'border-teal-200 bg-white text-teal-800 hover:border-teal-400 hover:bg-teal-50'
                 }`}
