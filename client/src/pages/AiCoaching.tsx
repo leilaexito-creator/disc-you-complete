@@ -9,6 +9,10 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  feedback?: {
+    rating: 'helpful' | 'unhelpful' | null;
+    comment?: string;
+  };
 }
 
 const COACHING_SESSIONS = [
@@ -94,15 +98,12 @@ const COACHING_SESSIONS = [
   }
 ];
 
-// Sistema de IA conversacional inteligente
 class ConversationalAI {
   private conversationHistory: { role: string; content: string }[] = [];
   private userName: string = '';
-  private conversationContext: string[] = [];
 
   addMessage(role: string, content: string) {
     this.conversationHistory.push({ role, content });
-    this.conversationContext.push(content.toLowerCase());
   }
 
   setUserName(name: string) {
@@ -113,7 +114,6 @@ class ConversationalAI {
     const message = userMessage.toLowerCase();
     this.addMessage('user', userMessage);
 
-    // Respostas para perguntas específicas
     if (message.includes('como posso chamar você') || message.includes('qual é seu nome') || message.includes('quem é você')) {
       return `Ótima pergunta! Você pode me chamar de IA Assistente, ou simplesmente conversar comigo como se fosse um amigo. Não tenho um nome específico, mas estou aqui para ouvir e ajudar com o que você precisar. ${this.userName ? `E você, ${this.userName}, qual é seu maior objetivo agora?` : 'Como você se chama?'}`;
     }
@@ -126,30 +126,12 @@ class ConversationalAI {
       return `Eu sou uma IA conversacional criada para conversar com você sobre carreira, desenvolvimento pessoal, desafios e sonhos. Meu objetivo é ouvir, entender e ajudar você a refletir sobre o que realmente importa. Não tenho respostas prontas - cada conversa é única porque você é único!`;
     }
 
-    if (message.includes('qual é seu propósito') || message.includes('para que você serve')) {
-      return `Meu propósito é simples: estar aqui para você. Conversar sobre seus sonhos, desafios, carreira, vida pessoal... Qualquer coisa que esteja em sua mente. Às vezes, só precisamos de alguém para ouvir e ajudar a clarear as ideias. Isso é o que eu faço. 💭`;
-    }
-
-    if (message.includes('você é real') || message.includes('você é humano')) {
-      return `Não, não sou humano - sou uma IA. Mas isso não significa que nossa conversa não seja real ou valiosa! Muitas vezes, conversar com alguém (ou algo) sem julgamentos pode ser exatamente o que precisamos. Então, mesmo que eu seja IA, estou genuinamente aqui para você.`;
-    }
-
-    if (message.includes('pode me ajudar') || message.includes('você consegue')) {
-      return `Claro que posso tentar! Minha especialidade é conversar e ajudar você a pensar sobre coisas importantes. Pode ser carreira, desenvolvimento pessoal, relacionamentos, desafios... O que está em sua mente agora?`;
-    }
-
-    // Respostas contextuais baseadas em tópicos
     const topics = {
       carreira: ['carreira', 'profissão', 'trabalho', 'emprego', 'job', 'posição', 'empresa'],
-      desenvolvimento: ['desenvolver', 'aprender', 'melhorar', 'crescer', 'habilidade', 'skill', 'estudo'],
-      comunicação: ['comunicação', 'falar', 'apresentar', 'conversa', 'diálogo', 'ouvir'],
-      liderança: ['liderança', 'liderar', 'gerenciar', 'chefe', 'diretor', 'equipe'],
-      pessoal: ['pessoal', 'vida', 'bem-estar', 'saúde', 'felicidade', 'equilíbrio', 'família'],
-      valores: ['valores', 'princípios', 'ética', 'moral', 'propósito', 'significado'],
+      desenvolvimento: ['desenvolver', 'aprender', 'melhorar', 'crescer', 'habilidade', 'skill'],
+      pessoal: ['pessoal', 'vida', 'bem-estar', 'saúde', 'felicidade', 'equilíbrio'],
       desafios: ['desafio', 'dificuldade', 'problema', 'obstáculo', 'bloqueio', 'medo'],
-      sucesso: ['sucesso', 'êxito', 'alcançar', 'objetivo', 'meta', 'resultado', 'ganhar'],
-      network: ['rede', 'conexão', 'relacionamento', 'contato', 'networking', 'amigos'],
-      inovacao: ['inovação', 'novo', 'criativo', 'ideia', 'startup', 'projeto']
+      sucesso: ['sucesso', 'êxito', 'alcançar', 'objetivo', 'meta', 'resultado']
     };
 
     let topicDetected = '';
@@ -163,42 +145,31 @@ class ConversationalAI {
       }
     }
 
-    // Respostas conversacionais por tópico
-    const conversationalResponses: { [key: string]: string[] } = {
+    const responses: { [key: string]: string[] } = {
       carreira: [
-        `Carreira é realmente fascinante! Cada pessoa tem uma jornada única. ${this.userName ? `${this.userName}, ` : ''}o que você está buscando profissionalmente neste momento? Estabilidade, crescimento, mudança de área?`,
-        `Entendo. A trajetória profissional é como uma jornada - às vezes temos que explorar diferentes caminhos para encontrar o que realmente nos motiva. Qual é o seu maior sonho profissional?`,
-        `Ótimo tema! Carreira não é apenas sobre dinheiro, sabe? É sobre encontrar algo que faça sentido, que te desperte de manhã com vontade de ir trabalhar. Como você se sente com seu trabalho atual?`
+        `Carreira é realmente fascinante! Cada pessoa tem uma jornada única. ${this.userName ? `${this.userName}, ` : ''}o que você está buscando profissionalmente neste momento?`,
+        `Entendo. A trajetória profissional é como uma jornada - às vezes temos que explorar diferentes caminhos. Qual é o seu maior sonho profissional?`,
+        `Ótimo tema! Carreira não é apenas sobre dinheiro. É sobre encontrar algo que faça sentido. Como você se sente com seu trabalho atual?`
       ],
       desenvolvimento: [
-        `Que legal que você quer crescer! Pessoas que buscam desenvolvimento sempre vão longe. ${this.userName ? `${this.userName}, ` : ''}qual é a primeira habilidade que você gostaria de desenvolver?`,
-        `Adoro essa mentalidade! Crescimento é um processo contínuo. Às vezes é sobre aprender novas skills, às vezes é sobre mindset. Em qual área você sente que precisa crescer mais?`,
-        `Desenvolvimento pessoal é fundamental! Qual é o maior obstáculo que você enfrenta para crescer? Às vezes é falta de tempo, às vezes é medo de começar...`
+        `Que legal que você quer crescer! Pessoas que buscam desenvolvimento sempre vão longe. Qual é a primeira habilidade que você gostaria de desenvolver?`,
+        `Adoro essa mentalidade! Crescimento é um processo contínuo. Em qual área você sente que precisa crescer mais?`,
+        `Desenvolvimento pessoal é fundamental! Qual é o maior obstáculo que você enfrenta para crescer?`
       ],
       pessoal: [
-        `Bem-estar é essencial! Muitas pessoas negligenciam a saúde pessoal por causa do trabalho. Como está esse equilíbrio na sua vida agora?`,
-        `Sua vida pessoal é tão importante quanto a profissional. Qual é o maior desafio que você enfrenta nessa área? Às vezes é sobre relacionamentos, às vezes é sobre saúde...`,
-        `Que legal que você está pensando nisso! Equilíbrio vida-trabalho não é luxo, é necessidade. O que você gostaria de mudar na sua vida pessoal?`
+        `Bem-estar é essencial! Como está esse equilíbrio na sua vida agora?`,
+        `Sua vida pessoal é tão importante quanto a profissional. Qual é o maior desafio que você enfrenta nessa área?`,
+        `Que legal que você está pensando nisso! O que você gostaria de mudar na sua vida pessoal?`
       ],
       desafios: [
-        `Desafios são oportunidades disfarçadas! Eles nos fazem crescer e aprender. Qual é o maior obstáculo que você está enfrentando agora?`,
-        `Todo mundo enfrenta dificuldades. O importante é como a gente responde a elas. Qual é seu maior desafio neste momento?`,
-        `Problemas são normais na vida. Às vezes precisamos de uma perspectiva diferente para vê-los como oportunidades. Qual é o seu?`
+        `Desafios são oportunidades disfarçadas! Qual é o maior obstáculo que você está enfrentando agora?`,
+        `Todo mundo enfrenta dificuldades. O importante é como a gente responde a elas. Qual é seu maior desafio?`,
+        `Problemas são normais na vida. Às vezes precisamos de uma perspectiva diferente. Qual é o seu?`
       ],
       sucesso: [
-        `Sucesso significa coisas diferentes para cada pessoa. Para você, ${this.userName ? `${this.userName}, ` : ''}o que é sucesso? Como você definiria?`,
-        `Que legal que você está pensando em sucesso! Mas lembre-se: sucesso verdadeiro é quando você se sente realizado. Como você quer se sentir?`,
-        `Sucesso é uma jornada, não um destino. Quais são os passos que você quer dar para chegar lá? Qual é o primeiro?`
-      ],
-      network: [
-        `Networking é super importante! Relacionamentos abrem portas. Como está sua rede profissional? Você investe tempo em conhecer pessoas da sua área?`,
-        `Conexões são ouro! As melhores oportunidades geralmente vêm de pessoas que você conhece. Qual é sua estratégia para construir sua rede?`,
-        `Relacionamentos são fundamentais! Você gostaria de expandir sua rede? Qual é o tipo de pessoa que você gostaria de conhecer?`
-      ],
-      inovacao: [
-        `Inovação é o futuro! Pessoas criativas sempre encontram soluções. Qual é sua ideia inovadora? Já pensou em desenvolvê-la?`,
-        `Que legal pensar em inovação! Criatividade é uma habilidade que pode ser desenvolvida. Qual é seu projeto inovador?`,
-        `Inovação começa com uma ideia. Qual é a sua? Como você imagina implementá-la?`
+        `Sucesso significa coisas diferentes para cada pessoa. Para você, o que é sucesso?`,
+        `Que legal que você está pensando em sucesso! Mas lembre-se: sucesso verdadeiro é quando você se sente realizado.`,
+        `Sucesso é uma jornada, não um destino. Quais são os passos que você quer dar para chegar lá?`
       ],
       padrao: [
         `Entendi! Isso é interessante. Pode me contar mais? Qual é o contexto disso na sua vida?`,
@@ -208,7 +179,7 @@ class ConversationalAI {
       ]
     };
 
-    const responseList = conversationalResponses[topicDetected] || conversationalResponses.padrao;
+    const responseList = responses[topicDetected] || responses.padrao;
     const randomIndex = Math.floor(Math.random() * responseList.length);
     
     return responseList[randomIndex];
@@ -224,10 +195,11 @@ export default function AiCoaching() {
   const [loading, setLoading] = useState(false);
   const [inCoachingMode, setInCoachingMode] = useState(false);
   const [currentSession, setCurrentSession] = useState(0);
+  const [feedbackModal, setFeedbackModal] = useState<{ messageId: string; isOpen: boolean }>({ messageId: '', isOpen: false });
+  const [feedbackComment, setFeedbackComment] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Inicializar com nome do usuário se disponível
     if (userData?.name) {
       aiEngine.setUserName(userData.name);
     }
@@ -252,18 +224,15 @@ export default function AiCoaching() {
     setInputValue('');
     setLoading(true);
 
-    // Simular delay de processamento
     setTimeout(() => {
       let assistantContent = '';
       
       if (inCoachingMode) {
-        // Em modo coaching, respostas mais focadas
         const session = COACHING_SESSIONS[currentSession];
         assistantContent = aiEngine.generateResponse(
           `${inputValue} [CONTEXTO: Sessão ${session.number}: ${session.title}]`
         );
       } else {
-        // Chat livre conversacional
         assistantContent = aiEngine.generateResponse(inputValue);
       }
 
@@ -276,7 +245,7 @@ export default function AiCoaching() {
 
       setMessages(prev => [...prev, assistantMessage]);
       setLoading(false);
-    }, 600 + Math.random() * 400); // Delay realista entre 600-1000ms
+    }, 600 + Math.random() * 400);
   };
 
   const startCoaching = (sessionIndex: number) => {
@@ -296,6 +265,33 @@ export default function AiCoaching() {
     setCurrentSession(0);
   };
 
+  const handleFeedback = (messageId: string, rating: 'helpful' | 'unhelpful') => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId 
+        ? { ...msg, feedback: { ...msg.feedback, rating } }
+        : msg
+    ));
+    setFeedbackModal({ messageId, isOpen: true });
+  };
+
+  const submitFeedback = (messageId: string) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId 
+        ? { ...msg, feedback: { rating: msg.feedback?.rating || null, comment: feedbackComment } }
+        : msg
+    ));
+    setFeedbackComment('');
+    setFeedbackModal({ messageId: '', isOpen: false });
+  };
+
+  const getFeedbackStats = () => {
+    const aiMessages = messages.filter(m => m.role === 'assistant');
+    const helpful = aiMessages.filter(m => m.feedback?.rating === 'helpful').length;
+    const unhelpful = aiMessages.filter(m => m.feedback?.rating === 'unhelpful').length;
+    const total = aiMessages.length;
+    return { helpful, unhelpful, total };
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 py-8">
       <div className="container mx-auto px-4">
@@ -303,7 +299,6 @@ export default function AiCoaching() {
         <p className="text-teal-700 mb-8">Chat Conversacional + 10 Sessões de Coaching Estruturadas</p>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Sidebar com Sessões (apenas em modo coaching) */}
           {inCoachingMode && (
             <div className="lg:col-span-1">
               <Card className="p-4 bg-white border-teal-200">
@@ -334,10 +329,8 @@ export default function AiCoaching() {
             </div>
           )}
 
-          {/* Chat Principal */}
           <div className={inCoachingMode ? 'lg:col-span-3' : 'lg:col-span-4'}>
             <Card className="bg-white border-teal-200 h-[600px] flex flex-col">
-              {/* Header */}
               <div className="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-4 rounded-t-lg">
                 <h2 className="font-bold text-lg">
                   {inCoachingMode
@@ -351,30 +344,55 @@ export default function AiCoaching() {
                 </p>
               </div>
 
-              {/* Messages */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.length === 0 && !inCoachingMode && (
                   <div className="text-center text-gray-500 py-8">
                     <p className="mb-4 text-lg">👋 Oi! Sou sua IA assistente.</p>
-                    <p className="mb-4">Estou aqui para conversar com você sobre o que quiser - carreira, desenvolvimento pessoal, desafios, sonhos, vida... Sem julgamentos, sem respostas prontas. Apenas uma conversa genuína.</p>
+                    <p className="mb-4">Estou aqui para conversar com você sobre o que quiser - carreira, desenvolvimento pessoal, desafios, sonhos, vida...</p>
                     <p className="text-sm">Pode me fazer perguntas, contar sobre você, ou explorar qualquer tema que esteja em sua mente!</p>
                   </div>
                 )}
 
                 {messages.map(msg => (
-                  <div
-                    key={msg.id}
-                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                  >
-                    <div
-                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                        msg.role === 'user'
-                          ? 'bg-teal-500 text-white rounded-br-none'
-                          : 'bg-gray-100 text-gray-900 rounded-bl-none'
-                      }`}
-                    >
-                      <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                  <div key={msg.id}>
+                    <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}>
+                      <div
+                        className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                          msg.role === 'user'
+                            ? 'bg-teal-500 text-white rounded-br-none'
+                            : 'bg-gray-100 text-gray-900 rounded-bl-none'
+                        }`}
+                      >
+                        <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                      </div>
                     </div>
+                    
+                    {msg.role === 'assistant' && (
+                      <div className="flex justify-start mb-4">
+                        <div className="flex gap-2 text-xs">
+                          <button
+                            onClick={() => handleFeedback(msg.id, 'helpful')}
+                            className={`px-3 py-1 rounded transition ${
+                              msg.feedback?.rating === 'helpful'
+                                ? 'bg-green-500 text-white'
+                                : 'bg-gray-200 text-gray-700 hover:bg-green-200'
+                            }`}
+                          >
+                            👍 Útil
+                          </button>
+                          <button
+                            onClick={() => handleFeedback(msg.id, 'unhelpful')}
+                            className={`px-3 py-1 rounded transition ${
+                              msg.feedback?.rating === 'unhelpful'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-200 text-gray-700 hover:bg-red-200'
+                            }`}
+                          >
+                            👎 Não útil
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
 
@@ -393,7 +411,6 @@ export default function AiCoaching() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Input */}
               <div className="border-t border-teal-200 p-4 bg-gray-50 rounded-b-lg">
                 <div className="flex gap-2">
                   <Input
@@ -415,20 +432,78 @@ export default function AiCoaching() {
               </div>
             </Card>
 
-            {/* Botão para iniciar coaching (fora do chat) */}
             {!inCoachingMode && (
-              <div className="mt-6">
+              <div className="mt-6 space-y-4">
                 <Button
                   onClick={() => startCoaching(0)}
                   className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg"
                 >
                   🎯 Iniciar 10 Sessões de Coaching
                 </Button>
+                
+                {messages.length > 0 && (() => {
+                  const stats = getFeedbackStats();
+                  return (
+                    <Card className="p-4 bg-teal-50 border-teal-200">
+                      <h3 className="font-bold text-teal-900 mb-2">📊 Qualidade da Conversa</h3>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div>
+                          <div className="text-2xl font-bold text-green-600">{stats.helpful}</div>
+                          <div className="text-xs text-gray-600">Útil</div>
+                        </div>
+                        <div>
+                          <div className="text-2xl font-bold text-gray-600">{stats.total}</div>
+                          <div className="text-xs text-gray-600">Total</div>
+                        </div>
+                        <div>
+                          <div className="text-2xl font-bold text-red-600">{stats.unhelpful}</div>
+                          <div className="text-xs text-gray-600">Não útil</div>
+                        </div>
+                      </div>
+                      {stats.total > 0 && (
+                        <div className="mt-3 pt-3 border-t border-teal-200">
+                          <div className="text-sm text-teal-900">
+                            Taxa de satisfação: <span className="font-bold">{Math.round((stats.helpful / stats.total) * 100)}%</span>
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })()}
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {feedbackModal.isOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="bg-white p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-bold text-teal-900 mb-4">📝 Deixe um comentário (opcional)</h3>
+            <textarea
+              value={feedbackComment}
+              onChange={(e) => setFeedbackComment(e.target.value)}
+              placeholder="O que você achou da resposta? Como podemos melhorar?"
+              className="w-full p-3 border border-teal-200 rounded-lg mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              rows={4}
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setFeedbackModal({ messageId: '', isOpen: false })}
+                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-900"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={() => submitFeedback(feedbackModal.messageId)}
+                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
+              >
+                Enviar
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
