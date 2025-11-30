@@ -3,7 +3,6 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 interface Message {
-  id: string;
   role: 'user' | 'assistant';
   content: string;
 }
@@ -11,7 +10,6 @@ interface Message {
 export default function AiCoaching() {
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: '1',
       role: 'assistant',
       content: '🎯 Olá! Sou sua assistente de IA. Estou aqui para conversar com você sobre qualquer tema. Qual é o seu nome?'
     }
@@ -20,7 +18,6 @@ export default function AiCoaching() {
   const [loading, setLoading] = useState(false);
   const [modoAtual, setModoAtual] = useState<'CONVERSA_LIVRE' | 'SESSAO_COACHING'>('CONVERSA_LIVRE');
   const [inCoaching, setInCoaching] = useState(false);
-  const [feedbackStats, setFeedbackStats] = useState({ useful: 0, total: 0 });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -35,7 +32,6 @@ export default function AiCoaching() {
     if (!input.trim()) return;
 
     const userMessage: Message = {
-      id: Date.now().toString(),
       role: 'user',
       content: input
     };
@@ -53,12 +49,9 @@ export default function AiCoaching() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          mensagem: userInput,
-          historico: messages.map(m => ({
-            role: m.role,
-            content: m.content
-          })),
-          modo_atual: modoAtual
+          mensagemDoUsuario: userInput,
+          historico: messages,
+          modoAtual: modoAtual
         })
       });
 
@@ -67,19 +60,18 @@ export default function AiCoaching() {
       }
 
       const data = await response.json();
-      const resposta = data.resposta;
+      const respostaIa = data.respostaIa;
+      const historicoAtualizado = data.historicoAtualizado;
 
       const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: resposta
+        content: respostaIa
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages(historicoAtualizado);
     } catch (error) {
       console.error('Erro ao enviar mensagem:', error);
       const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: '❌ Desculpe, houve um erro ao processar sua mensagem. Tente novamente.'
       };
@@ -93,7 +85,6 @@ export default function AiCoaching() {
     setInCoaching(true);
     setModoAtual('SESSAO_COACHING');
     const coachingMessage: Message = {
-      id: Date.now().toString(),
       role: 'assistant',
       content: '🎯 Vamos iniciar uma sessão de coaching! Estou aqui para ajudá-lo a explorar seus objetivos e desafios. Por onde gostaria de começar?'
     };
@@ -104,30 +95,11 @@ export default function AiCoaching() {
     setInCoaching(false);
     setModoAtual('CONVERSA_LIVRE');
     const exitMessage: Message = {
-      id: Date.now().toString(),
       role: 'assistant',
       content: '✨ Saímos do modo coaching. Podemos continuar conversando normalmente. O que você gostaria de conversar?'
     };
     setMessages(prev => [...prev, exitMessage]);
   };
-
-  const handleFeedback = (messageId: string, isUseful: boolean) => {
-    if (isUseful) {
-      setFeedbackStats(prev => ({
-        useful: prev.useful + 1,
-        total: prev.total + 1
-      }));
-    } else {
-      setFeedbackStats(prev => ({
-        useful: prev.useful,
-        total: prev.total + 1
-      }));
-    }
-  };
-
-  const satisfactionRate = feedbackStats.total > 0 
-    ? Math.round((feedbackStats.useful / feedbackStats.total) * 100)
-    : 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-4">
@@ -156,41 +128,17 @@ export default function AiCoaching() {
 
           {/* Chat Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {messages.map((message) => (
-              <div key={message.id} className="space-y-2">
-                <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      message.role === 'user'
-                        ? 'bg-teal-500 text-white rounded-br-none'
-                        : 'bg-gray-200 text-gray-900 rounded-bl-none'
-                    }`}
-                  >
-                    <p className="text-sm">{message.content}</p>
-                  </div>
+            {messages.map((message, index) => (
+              <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                    message.role === 'user'
+                      ? 'bg-teal-500 text-white rounded-br-none'
+                      : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                  }`}
+                >
+                  <p className="text-sm">{message.content}</p>
                 </div>
-                
-                {/* Feedback Buttons */}
-                {message.role === 'assistant' && (
-                  <div className="flex gap-2 ml-4">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleFeedback(message.id, true)}
-                      className="text-xs"
-                    >
-                      👍 Útil
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleFeedback(message.id, false)}
-                      className="text-xs"
-                    >
-                      👎 Não útil
-                    </Button>
-                  </div>
-                )}
               </div>
             ))}
             
@@ -203,14 +151,6 @@ export default function AiCoaching() {
             )}
             
             <div ref={messagesEndRef} />
-          </div>
-
-          {/* Quality Stats */}
-          <div className="bg-gray-50 border-t p-3">
-            <div className="text-xs text-gray-600 space-y-1">
-              <p>📊 Qualidade da Conversa</p>
-              <p>Útil: {feedbackStats.useful} | Total: {feedbackStats.total} | Taxa: {satisfactionRate}%</p>
-            </div>
           </div>
 
           {/* Input Area */}
