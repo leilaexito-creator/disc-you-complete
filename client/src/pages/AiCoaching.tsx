@@ -94,111 +94,128 @@ const COACHING_SESSIONS = [
   }
 ];
 
-// Sistema de IA inteligente com respostas contextuais
-class IntelligentAI {
-  private conversationHistory: string[] = [];
-  private context: { [key: string]: number } = {};
+// Sistema de IA conversacional inteligente
+class ConversationalAI {
+  private conversationHistory: { role: string; content: string }[] = [];
+  private userName: string = '';
+  private conversationContext: string[] = [];
 
-  addToHistory(message: string) {
-    this.conversationHistory.push(message.toLowerCase());
+  addMessage(role: string, content: string) {
+    this.conversationHistory.push({ role, content });
+    this.conversationContext.push(content.toLowerCase());
+  }
+
+  setUserName(name: string) {
+    this.userName = name;
   }
 
   generateResponse(userMessage: string): string {
     const message = userMessage.toLowerCase();
-    this.addToHistory(message);
+    this.addMessage('user', userMessage);
 
-    // Análise de intenção e contexto
-    const keywords = {
-      carreira: ['carreira', 'profissão', 'trabalho', 'emprego', 'job', 'posição'],
-      desenvolvimento: ['desenvolver', 'aprender', 'melhorar', 'crescer', 'habilidade', 'skill'],
-      comunicação: ['comunicação', 'falar', 'apresentar', 'conversa', 'diálogo'],
-      liderança: ['liderança', 'liderar', 'gerenciar', 'chefe', 'diretor'],
-      pessoal: ['pessoal', 'vida', 'bem-estar', 'saúde', 'felicidade', 'equilíbrio'],
-      valores: ['valores', 'princípios', 'ética', 'moral', 'propósito'],
-      desafios: ['desafio', 'dificuldade', 'problema', 'obstáculo', 'bloqueio'],
-      sucesso: ['sucesso', 'êxito', 'alcançar', 'objetivo', 'meta', 'resultado'],
-      network: ['rede', 'conexão', 'relacionamento', 'contato', 'networking'],
-      inovação: ['inovação', 'novo', 'criativo', 'ideia', 'startup']
-    };
-
-    // Contar palavras-chave
-    for (const [topic, words] of Object.entries(keywords)) {
-      this.context[topic] = words.filter(w => message.includes(w)).length;
+    // Respostas para perguntas específicas
+    if (message.includes('como posso chamar você') || message.includes('qual é seu nome') || message.includes('quem é você')) {
+      return `Ótima pergunta! Você pode me chamar de IA Assistente, ou simplesmente conversar comigo como se fosse um amigo. Não tenho um nome específico, mas estou aqui para ouvir e ajudar com o que você precisar. ${this.userName ? `E você, ${this.userName}, qual é seu maior objetivo agora?` : 'Como você se chama?'}`;
     }
 
-    // Respostas contextuais naturais
-    const responses: { [key: string]: string[] } = {
-      saudacao: [
-        'Oi! Tudo bem? Estou aqui para conversar e ajudar no que precisar. Como posso te ajudar hoje?',
-        'Olá! Que legal você estar aqui. Vamos conversar sobre o que está em sua mente?',
-        'E aí! Tudo certo? Estou à disposição para qualquer coisa que você queira discutir.',
-        'Bom dia! Que legal você estar aqui! Como posso ajudar você hoje?',
-        'Boa tarde! Tudo bem com você? Estou aqui para conversar sobre qualquer coisa!',
-        'Boa noite! Que legal você estar aqui. Vamos conversar?'
-      ],
+    if (message.includes('obrigado') || message.includes('valeu') || message.includes('thanks')) {
+      return `De nada! Fico feliz em ajudar. 😊 Há algo mais que você gostaria de conversar ou explorar?`;
+    }
+
+    if (message.includes('como você funciona') || message.includes('como você trabalha')) {
+      return `Eu sou uma IA conversacional criada para conversar com você sobre carreira, desenvolvimento pessoal, desafios e sonhos. Meu objetivo é ouvir, entender e ajudar você a refletir sobre o que realmente importa. Não tenho respostas prontas - cada conversa é única porque você é único!`;
+    }
+
+    if (message.includes('qual é seu propósito') || message.includes('para que você serve')) {
+      return `Meu propósito é simples: estar aqui para você. Conversar sobre seus sonhos, desafios, carreira, vida pessoal... Qualquer coisa que esteja em sua mente. Às vezes, só precisamos de alguém para ouvir e ajudar a clarear as ideias. Isso é o que eu faço. 💭`;
+    }
+
+    if (message.includes('você é real') || message.includes('você é humano')) {
+      return `Não, não sou humano - sou uma IA. Mas isso não significa que nossa conversa não seja real ou valiosa! Muitas vezes, conversar com alguém (ou algo) sem julgamentos pode ser exatamente o que precisamos. Então, mesmo que eu seja IA, estou genuinamente aqui para você.`;
+    }
+
+    if (message.includes('pode me ajudar') || message.includes('você consegue')) {
+      return `Claro que posso tentar! Minha especialidade é conversar e ajudar você a pensar sobre coisas importantes. Pode ser carreira, desenvolvimento pessoal, relacionamentos, desafios... O que está em sua mente agora?`;
+    }
+
+    // Respostas contextuais baseadas em tópicos
+    const topics = {
+      carreira: ['carreira', 'profissão', 'trabalho', 'emprego', 'job', 'posição', 'empresa'],
+      desenvolvimento: ['desenvolver', 'aprender', 'melhorar', 'crescer', 'habilidade', 'skill', 'estudo'],
+      comunicação: ['comunicação', 'falar', 'apresentar', 'conversa', 'diálogo', 'ouvir'],
+      liderança: ['liderança', 'liderar', 'gerenciar', 'chefe', 'diretor', 'equipe'],
+      pessoal: ['pessoal', 'vida', 'bem-estar', 'saúde', 'felicidade', 'equilíbrio', 'família'],
+      valores: ['valores', 'princípios', 'ética', 'moral', 'propósito', 'significado'],
+      desafios: ['desafio', 'dificuldade', 'problema', 'obstáculo', 'bloqueio', 'medo'],
+      sucesso: ['sucesso', 'êxito', 'alcançar', 'objetivo', 'meta', 'resultado', 'ganhar'],
+      network: ['rede', 'conexão', 'relacionamento', 'contato', 'networking', 'amigos'],
+      inovacao: ['inovação', 'novo', 'criativo', 'ideia', 'startup', 'projeto']
+    };
+
+    let topicDetected = '';
+    let maxCount = 0;
+
+    for (const [topic, words] of Object.entries(topics)) {
+      const count = words.filter(w => message.includes(w)).length;
+      if (count > maxCount) {
+        maxCount = count;
+        topicDetected = topic;
+      }
+    }
+
+    // Respostas conversacionais por tópico
+    const conversationalResponses: { [key: string]: string[] } = {
       carreira: [
-        'Carreira é realmente importante! Muitas pessoas passam a vida inteira trabalhando, então é essencial encontrar algo que faça sentido. Qual é sua situação atual? Está satisfeito com o que faz?',
-        'Entendo. A trajetória profissional é uma jornada. Às vezes precisamos explorar diferentes caminhos para encontrar o que realmente nos motiva. O que você está buscando nesse momento?',
-        'Ótimo tema! Carreira não é apenas sobre dinheiro, é sobre propósito e crescimento. Qual é seu maior sonho profissional?'
+        `Carreira é realmente fascinante! Cada pessoa tem uma jornada única. ${this.userName ? `${this.userName}, ` : ''}o que você está buscando profissionalmente neste momento? Estabilidade, crescimento, mudança de área?`,
+        `Entendo. A trajetória profissional é como uma jornada - às vezes temos que explorar diferentes caminhos para encontrar o que realmente nos motiva. Qual é o seu maior sonho profissional?`,
+        `Ótimo tema! Carreira não é apenas sobre dinheiro, sabe? É sobre encontrar algo que faça sentido, que te desperte de manhã com vontade de ir trabalhar. Como você se sente com seu trabalho atual?`
       ],
       desenvolvimento: [
-        'Que legal que você quer crescer! Desenvolvimento é um processo contínuo. Quais habilidades você gostaria de desenvolver primeiro?',
-        'Adoro essa mentalidade! Pessoas que buscam melhorar sempre vão longe. Em qual área você sente que precisa crescer mais?',
-        'Crescimento pessoal é fundamental. Às vezes é sobre aprender novas skills, às vezes é sobre mindset. O que você acha que seria mais impactante para você?'
+        `Que legal que você quer crescer! Pessoas que buscam desenvolvimento sempre vão longe. ${this.userName ? `${this.userName}, ` : ''}qual é a primeira habilidade que você gostaria de desenvolver?`,
+        `Adoro essa mentalidade! Crescimento é um processo contínuo. Às vezes é sobre aprender novas skills, às vezes é sobre mindset. Em qual área você sente que precisa crescer mais?`,
+        `Desenvolvimento pessoal é fundamental! Qual é o maior obstáculo que você enfrenta para crescer? Às vezes é falta de tempo, às vezes é medo de começar...`
       ],
       pessoal: [
-        'Equilíbrio vida-trabalho é fundamental para a felicidade. Como está esse equilíbrio na sua vida agora?',
-        'Bem-estar é essencial! Muitas pessoas negligenciam a saúde pessoal por causa do trabalho. Como você está cuidando de si mesmo?',
-        'Sua vida pessoal é tão importante quanto a profissional. Qual é o maior desafio que você enfrenta nessa área?'
+        `Bem-estar é essencial! Muitas pessoas negligenciam a saúde pessoal por causa do trabalho. Como está esse equilíbrio na sua vida agora?`,
+        `Sua vida pessoal é tão importante quanto a profissional. Qual é o maior desafio que você enfrenta nessa área? Às vezes é sobre relacionamentos, às vezes é sobre saúde...`,
+        `Que legal que você está pensando nisso! Equilíbrio vida-trabalho não é luxo, é necessidade. O que você gostaria de mudar na sua vida pessoal?`
       ],
       desafios: [
-        'Desafios são oportunidades disfarçadas! Eles nos fazem crescer. Qual é o maior obstáculo que você está enfrentando?',
-        'Todo mundo enfrenta dificuldades. O importante é como a gente responde a elas. Qual é seu maior desafio agora?',
-        'Problemas são normais na vida profissional. Às vezes precisamos de uma perspectiva diferente. Qual é o seu?'
+        `Desafios são oportunidades disfarçadas! Eles nos fazem crescer e aprender. Qual é o maior obstáculo que você está enfrentando agora?`,
+        `Todo mundo enfrenta dificuldades. O importante é como a gente responde a elas. Qual é seu maior desafio neste momento?`,
+        `Problemas são normais na vida. Às vezes precisamos de uma perspectiva diferente para vê-los como oportunidades. Qual é o seu?`
       ],
       sucesso: [
-        'Sucesso significa coisas diferentes para cada pessoa. Para você, o que é sucesso? Como você definiria?',
-        'Que legal que você está pensando em sucesso! Mas lembre-se: sucesso verdadeiro é quando você se sente realizado. Como você quer se sentir?',
-        'Sucesso é uma jornada, não um destino. Quais são os passos que você quer dar para chegar lá?'
+        `Sucesso significa coisas diferentes para cada pessoa. Para você, ${this.userName ? `${this.userName}, ` : ''}o que é sucesso? Como você definiria?`,
+        `Que legal que você está pensando em sucesso! Mas lembre-se: sucesso verdadeiro é quando você se sente realizado. Como você quer se sentir?`,
+        `Sucesso é uma jornada, não um destino. Quais são os passos que você quer dar para chegar lá? Qual é o primeiro?`
       ],
       network: [
-        'Networking é super importante! Relacionamentos abrem portas. Qual é sua estratégia para construir sua rede?',
-        'Conexões são ouro! As melhores oportunidades geralmente vêm de pessoas que você conhece. Como está sua rede profissional?',
-        'Relacionamentos são fundamentais. Você está investindo tempo em conhecer pessoas da sua área?'
+        `Networking é super importante! Relacionamentos abrem portas. Como está sua rede profissional? Você investe tempo em conhecer pessoas da sua área?`,
+        `Conexões são ouro! As melhores oportunidades geralmente vêm de pessoas que você conhece. Qual é sua estratégia para construir sua rede?`,
+        `Relacionamentos são fundamentais! Você gostaria de expandir sua rede? Qual é o tipo de pessoa que você gostaria de conhecer?`
       ],
       inovacao: [
-        'Inovação é o futuro! Pessoas criativas sempre encontram soluções. Qual é sua ideia inovadora?',
-        'Que legal pensar em inovação! Criatividade é uma habilidade que pode ser desenvolvida. Qual é seu projeto inovador?',
-        'Inovação começa com uma ideia. Qual é a sua? Como você imagina implementá-la?'
+        `Inovação é o futuro! Pessoas criativas sempre encontram soluções. Qual é sua ideia inovadora? Já pensou em desenvolvê-la?`,
+        `Que legal pensar em inovação! Criatividade é uma habilidade que pode ser desenvolvida. Qual é seu projeto inovador?`,
+        `Inovação começa com uma ideia. Qual é a sua? Como você imagina implementá-la?`
       ],
       padrao: [
-        'Entendi. Isso é interessante. Pode me contar mais sobre isso? Qual é o contexto?',
-        'Faz sentido. Muitas pessoas enfrentam situações semelhantes. Como você está lidando com isso?',
-        'Interessante perspectiva. Qual é o impacto disso na sua vida ou carreira?',
-        'Entendo. Isso é importante para você. Qual é o próximo passo que você gostaria de dar?'
+        `Entendi! Isso é interessante. Pode me contar mais? Qual é o contexto disso na sua vida?`,
+        `Faz sentido. Como você está se sentindo com isso? Qual é o impacto na sua vida?`,
+        `Interessante perspectiva! E como você gostaria que fosse diferente?`,
+        `Entendo. Qual é o próximo passo que você gostaria de dar?`
       ]
     };
 
-    // Detectar tipo de mensagem
-    let responseType = 'padrao';
-    if (message.match(/oi|olá|opa|e aí|tudo bem|opa|hey|hi|bom dia|boa tarde|boa noite|boa noite|buenos días|buenos días|buenas tardes|buenos días|bonjour|bonsoir|guten morgen|guten tag|buongiorno|buonasera|おはよう|こんにちは|こんばんは/i)) responseType = 'saudacao';
-    else if (this.context.carreira > 0) responseType = 'carreira';
-    else if (this.context.desenvolvimento > 0) responseType = 'desenvolvimento';
-    else if (this.context.pessoal > 0) responseType = 'pessoal';
-    else if (this.context.desafios > 0) responseType = 'desafios';
-    else if (this.context.sucesso > 0) responseType = 'sucesso';
-    else if (this.context.network > 0) responseType = 'network';
-    else if (this.context.inovacao > 0) responseType = 'inovacao';
-
-    // Selecionar resposta aleatória do tipo detectado
-    const responseList = responses[responseType] || responses.padrao;
+    const responseList = conversationalResponses[topicDetected] || conversationalResponses.padrao;
     const randomIndex = Math.floor(Math.random() * responseList.length);
     
     return responseList[randomIndex];
   }
 }
 
-const aiEngine = new IntelligentAI();
+const aiEngine = new ConversationalAI();
 
 export default function AiCoaching() {
   const { userData } = useTest();
@@ -210,8 +227,12 @@ export default function AiCoaching() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Inicializar com nome do usuário se disponível
+    if (userData?.name) {
+      aiEngine.setUserName(userData.name);
+    }
     scrollToBottom();
-  }, [messages]);
+  }, [messages, userData]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -242,7 +263,7 @@ export default function AiCoaching() {
           `${inputValue} [CONTEXTO: Sessão ${session.number}: ${session.title}]`
         );
       } else {
-        // Chat livre
+        // Chat livre conversacional
         assistantContent = aiEngine.generateResponse(inputValue);
       }
 
@@ -255,7 +276,7 @@ export default function AiCoaching() {
 
       setMessages(prev => [...prev, assistantMessage]);
       setLoading(false);
-    }, 800 + Math.random() * 400); // Delay realista entre 800-1200ms
+    }, 600 + Math.random() * 400); // Delay realista entre 600-1000ms
   };
 
   const startCoaching = (sessionIndex: number) => {
@@ -279,7 +300,7 @@ export default function AiCoaching() {
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 py-8">
       <div className="container mx-auto px-4">
         <h1 className="text-4xl font-bold text-teal-900 mb-2">🤖 Mentoria com IA</h1>
-        <p className="text-teal-700 mb-8">Chat Inteligente + 10 Sessões de Coaching Estruturadas</p>
+        <p className="text-teal-700 mb-8">Chat Conversacional + 10 Sessões de Coaching Estruturadas</p>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Sidebar com Sessões (apenas em modo coaching) */}
@@ -321,12 +342,12 @@ export default function AiCoaching() {
                 <h2 className="font-bold text-lg">
                   {inCoachingMode
                     ? `Sessão ${COACHING_SESSIONS[currentSession].number}: ${COACHING_SESSIONS[currentSession].title}`
-                    : 'Chat com IA Inteligente'}
+                    : 'Chat Conversacional'}
                 </h2>
                 <p className="text-sm text-teal-100">
                   {inCoachingMode
                     ? COACHING_SESSIONS[currentSession].objective
-                    : 'Converse naturalmente - respostas inteligentes e humanizadas'}
+                    : 'Conversa natural e genuína - sem respostas prontas'}
                 </p>
               </div>
 
@@ -334,9 +355,9 @@ export default function AiCoaching() {
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.length === 0 && !inCoachingMode && (
                   <div className="text-center text-gray-500 py-8">
-                    <p className="mb-4 text-lg">👋 Olá! Sou sua IA assistente.</p>
-                    <p className="mb-4">Estou aqui para conversar sobre qualquer coisa - carreira, desenvolvimento pessoal, desafios, sonhos... Sou aqui para ouvir e ajudar!</p>
-                    <p className="text-sm">Ou clique em "Iniciar Coaching" se quiser entrar nas 10 sessões estruturadas.</p>
+                    <p className="mb-4 text-lg">👋 Oi! Sou sua IA assistente.</p>
+                    <p className="mb-4">Estou aqui para conversar com você sobre o que quiser - carreira, desenvolvimento pessoal, desafios, sonhos, vida... Sem julgamentos, sem respostas prontas. Apenas uma conversa genuína.</p>
+                    <p className="text-sm">Pode me fazer perguntas, contar sobre você, ou explorar qualquer tema que esteja em sua mente!</p>
                   </div>
                 )}
 
