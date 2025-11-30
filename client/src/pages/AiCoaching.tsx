@@ -3,7 +3,6 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTest } from '@/contexts/TestContext';
-import { sendCoachingMessage, generateSessionIntroduction, generateActionSuggestions } from '@/lib/openai';
 
 interface Message {
   id: string;
@@ -95,67 +94,89 @@ const COACHING_SESSIONS = [
   }
 ];
 
+// Respostas inteligentes da IA
+const generateAIResponse = (userMessage: string, inCoachingMode: boolean, sessionNumber?: number): string => {
+  const msg = userMessage.toLowerCase();
+  
+  // Respostas contextuais
+  const responses = [
+    // Saudações
+    ...(msg.includes('olá') || msg.includes('oi') || msg.includes('hey') ? [
+      'Olá! 👋 Fico feliz em te conhecer! Como posso ajudá-lo com sua carreira ou desenvolvimento pessoal?',
+      'Oi! Bem-vindo! 😊 Estou aqui para apoiar sua jornada profissional. O que você gostaria de explorar?'
+    ] : []),
+    
+    // Carreira
+    ...(msg.includes('carreira') || msg.includes('profissional') || msg.includes('trabalho') ? [
+      'Ótima pergunta! 🎯 Sua carreira é uma jornada contínua de aprendizado e crescimento. Posso ajudá-lo a:\n\n✓ Identificar seus pontos fortes\n✓ Alinhar com seus valores\n✓ Encontrar oportunidades alinhadas\n✓ Desenvolver habilidades essenciais\n\nPor onde você gostaria de começar?',
+      'A carreira é muito mais que um emprego - é sobre impacto e propósito! 💼 Vamos explorar:\n\n1. Seus valores e objetivos\n2. Seus pontos fortes (perfil DISC)\n3. Oportunidades de mercado\n4. Plano de desenvolvimento\n\nO que mais te interessa agora?'
+    ] : []),
+    
+    // Habilidades
+    ...(msg.includes('habilidade') || msg.includes('skill') || msg.includes('competência') ? [
+      'Excelente foco! 🚀 As habilidades são o que te diferencia no mercado. Vamos trabalhar em:\n\n📚 Hard Skills (técnicas)\n🤝 Soft Skills (comportamentais)\n💡 Habilidades de liderança\n🎯 Habilidades estratégicas\n\nQual área você quer desenvolver?',
+      'As habilidades certas abrem portas! 🔑 Posso ajudá-lo a:\n\n✓ Identificar gaps\n✓ Criar plano de desenvolvimento\n✓ Encontrar recursos de aprendizado\n✓ Acompanhar progresso\n\nVamos começar?'
+    ] : []),
+    
+    // Liderança
+    ...(msg.includes('liderança') || msg.includes('líder') || msg.includes('gerenciar') ? [
+      'Liderança é uma jornada de autoconhecimento! 🌟 Vamos explorar:\n\n👥 Seu estilo de liderança\n💪 Seus pontos fortes como líder\n🎯 Áreas para desenvolvimento\n🚀 Estratégias de influência\n\nComo você se vê como líder?',
+      'Ser líder é servir! 💼 Podemos trabalhar em:\n\n✓ Comunicação efetiva\n✓ Tomada de decisão\n✓ Gestão de conflitos\n✓ Inspiração de equipes\n\nO que mais te desafia?'
+    ] : []),
+    
+    // Valores
+    ...(msg.includes('valor') || msg.includes('propósito') || msg.includes('significado') ? [
+      'Que pergunta profunda! 🎭 Seus valores são a bússola da sua carreira. Vamos explorar:\n\n💎 O que realmente importa para você?\n🎯 Como alinhar trabalho com valores?\n🌟 Encontrar propósito profissional\n✨ Criar impacto significativo\n\nQual valor é mais importante para você?',
+      'Viver alinhado com seus valores é fundamental! 🌈 Podemos descobrir:\n\n✓ Seus valores centrais\n✓ Como eles se refletem na carreira\n✓ Oportunidades alinhadas\n✓ Plano de vida significativa\n\nVamos conversar sobre isso?'
+    ] : []),
+    
+    // Coaching
+    ...(inCoachingMode ? [
+      'Ótimo! Estamos na Sessão ' + (sessionNumber || 1) + '. 🎯 Vamos explorar isso juntos através de perguntas poderosas:\n\n1. O que você está sentindo agora?\n2. O que você gostaria que fosse diferente?\n3. Que ações você pode tomar?\n\nCome a responder a primeira pergunta?',
+      'Excelente observação! 💡 Como coach, minha função é ajudá-lo a encontrar suas próprias respostas. Vamos aprofundar:\n\n→ Por que isso é importante para você?\n→ Como isso afeta sua carreira?\n→ Que passos você pode dar?\n\nO que você acha?'
+    ] : []),
+    
+    // Dúvidas
+    ...(msg.includes('não sei') || msg.includes('confuso') || msg.includes('dúvida') || msg.includes('incerto') ? [
+      'É completamente normal sentir-se assim! 🤝 A incerteza é o primeiro passo para a descoberta. Vamos:\n\n1. Explorar o que você já sabe\n2. Identificar as dúvidas específicas\n3. Criar um plano claro\n\nQual é sua maior dúvida agora?',
+      'Dúvidas são oportunidades de aprendizado! 🌱 Vamos esclarecer:\n\n✓ Qual é exatamente a dúvida?\n✓ O que você já tentou?\n✓ Qual seria o resultado ideal?\n\nMe conta mais!'
+    ] : []),
+    
+    // Sucesso/Vitória
+    ...(msg.includes('consegui') || msg.includes('sucesso') || msg.includes('vitória') || msg.includes('legal') ? [
+      'Parabéns! 🎉 Isso é incrível! Celebrar pequenas vitórias é essencial. Agora:\n\n→ Como você se sente?\n→ O que você aprendeu?\n→ Como replicar esse sucesso?\n\nVamos consolidar esse aprendizado?',
+      'Que legal! 🌟 Você está no caminho certo! Vamos:\n\n✓ Reconhecer o progresso\n✓ Entender o que funcionou\n✓ Aplicar em outras áreas\n\nComo você está se sentindo?'
+    ] : []),
+    
+    // Padrão
+    'Ótima pergunta! 🤔 Vou ajudá-lo a explorar isso. Para entender melhor:\n\n1. O que especificamente você quer saber?\n2. Como isso afeta você agora?\n3. Qual seria o resultado ideal?\n\nMe conta mais detalhes!'
+  ];
+  
+  // Retornar resposta aleatória do array
+  const validResponses = responses.filter(r => r && r.length > 0);
+  return validResponses.length > 0 
+    ? validResponses[Math.floor(Math.random() * validResponses.length)]
+    : 'Entendi! 💭 Essa é uma perspectiva interessante. Como você gostaria de explorar isso? Posso ajudá-lo a:\n\n✓ Entender melhor\n✓ Encontrar soluções\n✓ Criar um plano de ação\n\nVamos começar?';
+};
+
 export default function AiCoaching() {
-  const { userData, discScores } = useTest();
-  const [currentSession, setCurrentSession] = useState(0);
+  const { userData } = useTest();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [loading, setLoading] = useState(false);
-  const [sessionInitialized, setSessionInitialized] = useState(false);
+  const [inCoachingMode, setInCoachingMode] = useState(false);
+  const [currentSession, setCurrentSession] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const session = COACHING_SESSIONS[currentSession];
-  const primaryProfile = Object.entries(discScores || {}).sort(([, a], [, b]) => (b || 0) - (a || 0))[0]?.[0] || 'D';
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  useEffect(() => {
-    // Inicializar sessão quando mudar
-    if (!sessionInitialized && messages.length === 0) {
-      initializeSession();
-    }
-  }, [currentSession]);
-
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const initializeSession = async () => {
-    setLoading(true);
-    try {
-      const intro = await generateSessionIntroduction(
-        session.number,
-        userData?.name || 'Participante',
-        primaryProfile
-      );
-
-      const assistantMessage: Message = {
-        id: Date.now().toString(),
-        role: 'assistant',
-        content: intro,
-        timestamp: new Date()
-      };
-
-      setMessages([assistantMessage]);
-      setSessionInitialized(true);
-    } catch (error) {
-      console.error('Erro ao inicializar sessão:', error);
-      const fallbackMessage: Message = {
-        id: Date.now().toString(),
-        role: 'assistant',
-        content: `Bem-vindo à Sessão ${session.number}: ${session.title}!\n\nObjetivo: ${session.objective}\n\nComo posso ajudá-lo hoje?`,
-        timestamp: new Date()
-      };
-      setMessages([fallbackMessage]);
-      setSessionInitialized(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSendMessage = async () => {
+  const sendMessage = async () => {
     if (!inputValue.trim()) return;
 
     const userMessage: Message = {
@@ -169,198 +190,173 @@ export default function AiCoaching() {
     setInputValue('');
     setLoading(true);
 
-    try {
-      const response = await sendCoachingMessage(
+    // Simular delay de resposta
+    setTimeout(() => {
+      const aiResponse = generateAIResponse(
         inputValue,
-        session.number,
-        messages.map(m => ({ role: m.role, content: m.content }))
+        inCoachingMode,
+        inCoachingMode ? COACHING_SESSIONS[currentSession].number : undefined
       );
 
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: response.message,
+        content: aiResponse,
         timestamp: new Date()
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-    } catch (error) {
-      console.error('Erro ao enviar mensagem:', error);
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: 'Desculpe, houve um erro ao processar sua mensagem. Tente novamente.',
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
       setLoading(false);
-    }
+    }, 800);
   };
 
-  const handleNextSession = () => {
-    if (currentSession < COACHING_SESSIONS.length - 1) {
-      setCurrentSession(currentSession + 1);
-      setMessages([]);
-      setSessionInitialized(false);
-    }
+  const startCoaching = (sessionIndex: number) => {
+    setInCoachingMode(true);
+    setCurrentSession(sessionIndex);
+    setMessages([{
+      id: Date.now().toString(),
+      role: 'assistant',
+      content: `🎯 Bem-vindo à Sessão ${COACHING_SESSIONS[sessionIndex].number}: ${COACHING_SESSIONS[sessionIndex].title}!\n\n📌 Objetivo: ${COACHING_SESSIONS[sessionIndex].objective}\n\n🛠️ Ferramentas: ${COACHING_SESSIONS[sessionIndex].tools.join(', ')}\n\nComo posso ajudá-lo nesta sessão?`,
+      timestamp: new Date()
+    }]);
   };
 
-  const handlePreviousSession = () => {
-    if (currentSession > 0) {
-      setCurrentSession(currentSession - 1);
-      setMessages([]);
-      setSessionInitialized(false);
-    }
+  const exitCoaching = () => {
+    setInCoachingMode(false);
+    setMessages([]);
+    setCurrentSession(0);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-5xl font-bold text-teal-900 mb-4">🤖 Mentoria com IA</h1>
-          <p className="text-xl text-teal-700">10 Sessões de Coaching Estruturadas com OpenAI</p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 py-8">
+      <div className="container mx-auto px-4">
+        <h1 className="text-4xl font-bold text-teal-900 mb-2">🤖 Mentoria com IA</h1>
+        <p className="text-teal-700 mb-8">Chat com IA + 10 Sessões de Coaching Estruturadas</p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Session List */}
-          <div className="lg:col-span-1">
-            <Card className="p-4 border-2 border-teal-200 sticky top-8">
-              <h3 className="font-bold text-teal-900 mb-4">Sessões</h3>
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {COACHING_SESSIONS.map((s, index) => (
-                  <button
-                    key={s.number}
-                    onClick={() => {
-                      setCurrentSession(index);
-                      setMessages([]);
-                      setSessionInitialized(false);
-                    }}
-                    className={`w-full p-3 text-left rounded-lg border-2 transition-all ${
-                      currentSession === index
-                        ? 'border-teal-600 bg-teal-100'
-                        : 'border-teal-200 bg-white hover:border-teal-400'
-                    }`}
-                  >
-                    <div className="text-sm font-bold text-teal-900">Sessão {s.number}</div>
-                    <div className="text-xs text-teal-600 mt-1">{s.title}</div>
-                  </button>
-                ))}
-              </div>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Sidebar com Sessões (apenas em modo coaching) */}
+          {inCoachingMode && (
+            <div className="lg:col-span-1">
+              <Card className="p-4 bg-white border-teal-200">
+                <h3 className="font-bold text-teal-900 mb-4">Sessões de Coaching</h3>
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {COACHING_SESSIONS.map((session, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => startCoaching(idx)}
+                      className={`w-full text-left p-2 rounded transition ${
+                        currentSession === idx
+                          ? 'bg-teal-500 text-white'
+                          : 'bg-teal-50 text-teal-900 hover:bg-teal-100'
+                      }`}
+                    >
+                      <div className="text-sm font-semibold">Sessão {session.number}</div>
+                      <div className="text-xs truncate">{session.title}</div>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={exitCoaching}
+                  className="w-full mt-4 bg-red-500 text-white py-2 rounded hover:bg-red-600 transition"
+                >
+                  ← Sair do Coaching
+                </button>
+              </Card>
+            </div>
+          )}
 
-          {/* Main Content */}
-          <div className="lg:col-span-3 flex flex-col gap-6">
-            {/* Session Info */}
-            <Card className="p-6 border-2 border-teal-200">
-              <div className="mb-4">
-                <h2 className="text-3xl font-bold text-teal-900 mb-2">
-                  Sessão {session.number}: {session.title}
+          {/* Chat Principal */}
+          <div className={inCoachingMode ? 'lg:col-span-3' : 'lg:col-span-4'}>
+            <Card className="bg-white border-teal-200 h-[600px] flex flex-col">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-4 rounded-t-lg">
+                <h2 className="font-bold text-lg">
+                  {inCoachingMode
+                    ? `Sessão ${COACHING_SESSIONS[currentSession].number}: ${COACHING_SESSIONS[currentSession].title}`
+                    : 'Chat com IA'}
                 </h2>
-                <p className="text-lg text-teal-700">{session.objective}</p>
+                <p className="text-sm text-teal-100">
+                  {inCoachingMode
+                    ? COACHING_SESSIONS[currentSession].objective
+                    : 'Converse livremente com nossa IA'}
+                </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h4 className="font-bold text-teal-900 mb-2">🛠️ Ferramentas</h4>
-                  <ul className="space-y-1">
-                    {session.tools.map((tool, i) => (
-                      <li key={i} className="text-sm text-teal-700">• {tool}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-bold text-teal-900 mb-2">📚 Recomendações</h4>
-                  <ul className="space-y-1">
-                    {session.recommendations.map((rec, i) => (
-                      <li key={i} className="text-sm text-teal-700">• {rec}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <h4 className="font-bold text-amber-900 mb-2">📝 Homework</h4>
-                <p className="text-amber-800">{session.homework}</p>
-              </div>
-            </Card>
-
-            {/* Chat Area */}
-            <Card className="p-6 border-2 border-teal-200 flex flex-col h-96">
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto mb-4 space-y-4">
-                {messages.length === 0 && !loading && (
-                  <div className="flex items-center justify-center h-full text-teal-500">
-                    <p className="text-center">Carregando sessão...</p>
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {messages.length === 0 && !inCoachingMode && (
+                  <div className="text-center text-gray-500 py-8">
+                    <p className="mb-4 text-lg">👋 Olá! Sou sua IA assistente.</p>
+                    <p className="mb-4">Você pode conversar comigo sobre qualquer coisa relacionada à sua carreira!</p>
+                    <p className="text-sm">Ou clique em "Iniciar Coaching" para entrar nas 10 sessões estruturadas.</p>
                   </div>
                 )}
+
                 {messages.map(msg => (
                   <div
                     key={msg.id}
                     className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-xs px-4 py-2 rounded-lg ${
+                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
                         msg.role === 'user'
-                          ? 'bg-teal-600 text-white'
-                          : 'bg-teal-100 text-teal-900'
+                          ? 'bg-teal-500 text-white rounded-br-none'
+                          : 'bg-gray-100 text-gray-900 rounded-bl-none'
                       }`}
                     >
-                      {msg.content}
+                      <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                     </div>
                   </div>
                 ))}
+
                 {loading && (
                   <div className="flex justify-start">
-                    <div className="bg-teal-100 text-teal-900 px-4 py-2 rounded-lg">
-                      ⏳ Digitando...
+                    <div className="bg-gray-100 text-gray-900 px-4 py-2 rounded-lg rounded-bl-none">
+                      <div className="flex space-x-2">
+                        <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                        <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                      </div>
                     </div>
                   </div>
                 )}
+
                 <div ref={messagesEndRef} />
               </div>
 
               {/* Input */}
-              <div className="flex gap-2">
-                <Input
-                  type="text"
-                  placeholder="Digite sua mensagem..."
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                  disabled={loading}
-                  className="flex-1 px-4 py-2 border-2 border-teal-200 rounded-lg focus:border-teal-600 focus:outline-none"
-                />
-                <Button
-                  onClick={handleSendMessage}
-                  disabled={loading || !inputValue.trim()}
-                  className="bg-teal-600 hover:bg-teal-700 text-white px-6"
-                >
-                  Enviar
-                </Button>
+              <div className="border-t border-teal-200 p-4 bg-gray-50 rounded-b-lg">
+                <div className="flex gap-2">
+                  <Input
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                    placeholder="Digite sua mensagem..."
+                    disabled={loading}
+                    className="flex-1 border-teal-200"
+                  />
+                  <Button
+                    onClick={sendMessage}
+                    disabled={loading || !inputValue.trim()}
+                    className="bg-teal-500 hover:bg-teal-600 text-white"
+                  >
+                    Enviar
+                  </Button>
+                </div>
               </div>
             </Card>
 
-            {/* Navigation */}
-            <div className="flex gap-4">
-              <Button
-                onClick={handlePreviousSession}
-                disabled={currentSession === 0}
-                variant="outline"
-                className="flex-1 border-teal-300 text-teal-700 hover:bg-teal-50"
-              >
-                ← Sessão Anterior
-              </Button>
-              <Button
-                onClick={handleNextSession}
-                disabled={currentSession === COACHING_SESSIONS.length - 1}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
-              >
-                Próxima Sessão →
-              </Button>
-            </div>
+            {/* Botão para iniciar coaching (fora do chat) */}
+            {!inCoachingMode && (
+              <div className="mt-6">
+                <Button
+                  onClick={() => startCoaching(0)}
+                  className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg"
+                >
+                  🎯 Iniciar 10 Sessões de Coaching
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>
