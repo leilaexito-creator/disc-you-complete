@@ -42,8 +42,8 @@ export default function AiCoaching() {
     setLoading(true);
 
     try {
-      // Chamar backend com novo endpoint
-      const response = await fetch('http://localhost:5000/api/disc-you-chat', {
+      // Chamar backend
+      const response = await fetch('http://localhost:5000/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -55,22 +55,20 @@ export default function AiCoaching() {
         })
       });
 
-      if (!response.ok) {
-        throw new Error(`Erro: ${response.statusText}`);
-      }
-
       const data = await response.json();
-      const respostaIa = data.respostaIa;
-      const historicoAtualizado = data.historicoAtualizado;
+
+      if (!data.sucesso) {
+        throw new Error(data.erro || 'Erro ao processar mensagem');
+      }
 
       const assistantMessage: Message = {
         role: 'assistant',
-        content: respostaIa
+        content: data.resposta
       };
 
-      setMessages(historicoAtualizado);
+      setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('Erro ao enviar mensagem:', error);
+      console.error('Erro:', error);
       const errorMessage: Message = {
         role: 'assistant',
         content: '❌ Desculpe, houve um erro ao processar sua mensagem. Tente novamente.'
