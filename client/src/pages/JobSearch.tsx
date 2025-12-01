@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, MapPin, Building2, Briefcase } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Building2, MapPin, Briefcase, ExternalLink } from 'lucide-react';
 
 interface Job {
   title: string;
@@ -11,37 +11,39 @@ interface Job {
   url: string;
   source: string;
   type: string;
+  salary: string;
   posted_at: string;
 }
 
 export default function JobSearch() {
+  const [searchInput, setSearchInput] = useState('');
+  const [selectedDISC, setSelectedDISC] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState('');
+  const [selectedType, setSelectedType] = useState('');
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searchInput, setSearchInput] = useState('');
-  const [selectedDISC, setSelectedDISC] = useState<string>('');
-  const [selectedCountry, setSelectedCountry] = useState('us');
-  const [selectedType, setSelectedType] = useState('');
   const [countries, setCountries] = useState<Record<string, string>>({});
   const [discKeywords, setDiscKeywords] = useState<Record<string, string[]>>({});
+
+  const API_URL = 'https://5001-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer';
 
   // Carregar países e palavras-chave DISC
   useEffect(() => {
     const loadData = async () => {
       try {
-        const apiUrl = 'https://5001-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer';
         const [countriesRes, discRes] = await Promise.all([
-          fetch(`${apiUrl}/api/jobs/countries`),
-          fetch(`${apiUrl}/api/jobs/disc-keywords`)
+          fetch(`${API_URL}/api/jobs/countries`),
+          fetch(`${API_URL}/api/jobs/disc-keywords`)
         ]);
 
         if (countriesRes.ok) {
           const data = await countriesRes.json();
-          setCountries(data.countries);
+          setCountries(data.countries || {});
         }
 
         if (discRes.ok) {
           const data = await discRes.json();
-          setDiscKeywords(data.keywords);
+          setDiscKeywords(data.disc_keywords || {});
         }
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
@@ -61,8 +63,7 @@ export default function JobSearch() {
     setLoading(true);
 
     try {
-      const apiUrl = 'https://5001-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer';
-      const response = await fetch(`${apiUrl}/api/jobs/search`, {
+      const response = await fetch(`${API_URL}/api/jobs/search`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -78,9 +79,9 @@ export default function JobSearch() {
       const data = await response.json();
 
       if (data.sucesso) {
-        setJobs(data.vagas);
+        setJobs(data.vagas || []);
       } else {
-        alert('Erro ao buscar vagas: ' + data.erro);
+        alert('Erro ao buscar vagas: ' + (data.erro || 'Desconhecido'));
       }
     } catch (error) {
       console.error('Erro:', error);
@@ -90,24 +91,8 @@ export default function JobSearch() {
     }
   };
 
-  // Buscar por DISC
-  const handleDiscSearch = async (disc: string) => {
-    setSelectedDISC(disc);
-    setLoading(true);
-
-    try {
-      const apiUrl = 'https://5001-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer';
-      const response = await fetch(`${apiUrl}/api/jobs/by-disc/${disc}`);
-      const data = await response.json();
-
-      if (data.sucesso) {
-        setJobs(data.vagas);
-      }
-    } catch (error) {
-      console.error('Erro:', error);
-    } finally {
-      setLoading(false);
-    }
+  const handleDiscSearch = (disc: string) => {
+    setSelectedDISC(selectedDISC === disc ? '' : disc);
   };
 
   // Cores para cada fonte
@@ -117,6 +102,8 @@ export default function JobSearch() {
       'RemoteOK': 'bg-green-100 text-green-800',
       'GitHub Jobs': 'bg-gray-100 text-gray-800',
       'JustJoinIt': 'bg-purple-100 text-purple-800',
+      'LinkedIn': 'bg-indigo-100 text-indigo-800',
+      'Indeed': 'bg-orange-100 text-orange-800',
     };
     return colors[source] || 'bg-gray-100 text-gray-800';
   };
@@ -152,18 +139,18 @@ export default function JobSearch() {
                   disabled={loading}
                   className="bg-teal-600 hover:bg-teal-700 text-white"
                 >
-                  {loading ? '⏳ Buscando...' : '🔍 Buscar'}
+                  🔍 Buscar
                 </Button>
               </div>
             </div>
 
-            {/* Filtros DISC */}
+            {/* Seleção DISC */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Ou selecione seu perfil DISC
               </label>
               <div className="grid grid-cols-4 gap-2">
-                {Object.entries(discKeywords).map(([disc]) => (
+                {Object.keys(discKeywords).map((disc) => (
                   <Button
                     key={disc}
                     onClick={() => handleDiscSearch(disc)}
@@ -191,10 +178,9 @@ export default function JobSearch() {
                   onChange={(e) => setSelectedCountry(e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 >
+                  <option value="">Todos</option>
                   {Object.entries(countries).map(([code, name]) => (
-                    <option key={code} value={code}>
-                      {name}
-                    </option>
+                    <option key={code} value={code}>{name}</option>
                   ))}
                 </select>
               </div>
@@ -210,8 +196,8 @@ export default function JobSearch() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 >
                   <option value="">Todos</option>
-                  <option value="remoto">Remoto</option>
-                  <option value="presencial">Presencial</option>
+                  <option value="Remoto">Remoto</option>
+                  <option value="Presencial">Presencial</option>
                 </select>
               </div>
 
@@ -278,24 +264,9 @@ export default function JobSearch() {
                   <ExternalLink size={16} />
                   Candidatar em {job.source}
                 </a>
-
-                {/* Data de publicação */}
-                {job.posted_at && (
-                  <p className="text-xs text-gray-500 mt-4">
-                    Publicado: {new Date(job.posted_at).toLocaleDateString('pt-BR')}
-                  </p>
-                )}
               </Card>
             ))}
           </div>
-
-          {jobs.length === 0 && !loading && (
-            <Card className="p-12 text-center bg-white">
-              <p className="text-gray-500 text-lg">
-                Nenhuma vaga encontrada. Tente buscar com outros termos ou filtros.
-              </p>
-            </Card>
-          )}
         </div>
       </div>
     </div>
