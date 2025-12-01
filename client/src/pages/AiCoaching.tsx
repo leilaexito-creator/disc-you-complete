@@ -8,6 +8,7 @@ interface Message {
 }
 
 export default function AiCoaching() {
+  // Estados principais
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
@@ -17,9 +18,9 @@ export default function AiCoaching() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [modoAtual, setModoAtual] = useState<'CONVERSA_LIVRE' | 'SESSAO_COACHING'>('CONVERSA_LIVRE');
-  const [inCoaching, setInCoaching] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Auto-scroll para última mensagem
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -28,6 +29,7 @@ export default function AiCoaching() {
     scrollToBottom();
   }, [messages]);
 
+  // Enviar mensagem para IA
   const handleSendMessage = async () => {
     if (!input.trim()) return;
 
@@ -42,7 +44,7 @@ export default function AiCoaching() {
     setLoading(true);
 
     try {
-      // Chamar backend
+      // Chamar backend com modoAtual
       const response = await fetch('http://localhost:5000/api/chat', {
         method: 'POST',
         headers: {
@@ -79,26 +81,6 @@ export default function AiCoaching() {
     }
   };
 
-  const handleStartCoaching = () => {
-    setInCoaching(true);
-    setModoAtual('SESSAO_COACHING');
-    const coachingMessage: Message = {
-      role: 'assistant',
-      content: '🎯 Vamos iniciar uma sessão de coaching! Estou aqui para ajudá-lo a explorar seus objetivos e desafios. Por onde gostaria de começar?'
-    };
-    setMessages(prev => [...prev, coachingMessage]);
-  };
-
-  const handleExitCoaching = () => {
-    setInCoaching(false);
-    setModoAtual('CONVERSA_LIVRE');
-    const exitMessage: Message = {
-      role: 'assistant',
-      content: '✨ Saímos do modo coaching. Podemos continuar conversando normalmente. O que você gostaria de conversar?'
-    };
-    setMessages(prev => [...prev, exitMessage]);
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-4">
       <div className="max-w-4xl mx-auto">
@@ -109,18 +91,9 @@ export default function AiCoaching() {
               <div>
                 <h1 className="text-2xl font-bold">💬 Disc You IA</h1>
                 <p className="text-sm text-teal-100">
-                  Modo: {inCoaching ? '🎯 Coaching' : '💭 Conversa Livre'}
+                  Modo: {modoAtual === 'CONVERSA_LIVRE' ? '💭 Conversa Livre' : '🎯 Coaching'}
                 </p>
               </div>
-              {inCoaching && (
-                <Button 
-                  onClick={handleExitCoaching}
-                  variant="outline"
-                  className="bg-white text-teal-600 hover:bg-teal-50"
-                >
-                  ← Sair do Coaching
-                </Button>
-              )}
             </div>
           </div>
 
@@ -153,15 +126,31 @@ export default function AiCoaching() {
 
           {/* Input Area */}
           <div className="border-t p-4 space-y-3">
-            {!inCoaching && (
+            {/* Botões para alternar modo */}
+            <div className="flex gap-2">
               <Button 
-                onClick={handleStartCoaching}
-                className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white"
+                onClick={() => setModoAtual('CONVERSA_LIVRE')}
+                className={`flex-1 ${
+                  modoAtual === 'CONVERSA_LIVRE'
+                    ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                    : 'bg-gray-300 hover:bg-gray-400 text-gray-800'
+                }`}
               >
-                🎯 Iniciar 10 Sessões de Coaching
+                💬 Conversa Livre
               </Button>
-            )}
+              <Button 
+                onClick={() => setModoAtual('SESSAO_COACHING')}
+                className={`flex-1 ${
+                  modoAtual === 'SESSAO_COACHING'
+                    ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                    : 'bg-gray-300 hover:bg-gray-400 text-gray-800'
+                }`}
+              >
+                🎯 Sessão de Coaching
+              </Button>
+            </div>
             
+            {/* Input de mensagem */}
             <div className="flex gap-2">
               <input
                 type="text"

@@ -1,5 +1,5 @@
 """
-Disc You IA - Backend de Chat Simples
+Disc You IA - Backend de Chat com Google Gemini API
 Endpoint: POST /api/chat
 """
 
@@ -7,6 +7,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import os
 from dotenv import load_dotenv
+import google.generativeai as genai
 
 load_dotenv()
 
@@ -58,19 +59,26 @@ COMPORTAMENTO
 - Sempre considere o histórico da conversa para responder de forma coerente e contínua.
 - Se estiver em dúvida se o usuário quer só desabafar ou quer coaching, pergunte gentilmente:
   "Você prefere só desabafar comigo ou quer que eu te guie numa mini sessão de coaching sobre isso?"
+- IMPORTANTE: Nunca dê respostas prontas ou genéricas. Sempre personalize com base no que o usuário disse.
+- Leia com atenção o histórico para manter coerência na conversa.
 """
 
 # ============================================================================
-# IMPORTAR MODELO DE IA
+# CONFIGURAR GEMINI API
 # ============================================================================
 try:
-    from openai import OpenAI
-    client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+    if not GEMINI_API_KEY:
+        raise ValueError("GEMINI_API_KEY não configurada")
+    
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel('gemini-2.0-flash')
     IA_DISPONIVEL = True
-    MODELO = "gpt-4o-mini"
+    MODELO = "gemini-2.0-flash"
 except Exception as e:
-    print(f"⚠️  OpenAI não disponível: {e}")
+    print(f"⚠️  Gemini API não disponível: {e}")
     IA_DISPONIVEL = False
+    MODELO = "N/A"
 
 
 # ============================================================================
@@ -94,7 +102,8 @@ def chat():
     Response JSON:
     {
         "resposta": "texto da IA",
-        "sucesso": true
+        "sucesso": true,
+        "modo": "CONVERSA_LIVRE"
     }
     """
     try:
@@ -109,32 +118,41 @@ def chat():
         
         if not IA_DISPONIVEL:
             return jsonify({
-                'erro': 'IA não disponível. Configure OPENAI_API_KEY',
+                'erro': 'IA não disponível. Configure GEMINI_API_KEY',
                 'sucesso': False
             }), 500
         
         # Montar prompt com modo atual
-        prompt_com_modo = f"{SYSTEM_PROMPT}\n\n[MODO ATUAL: {modo}]"
+        prompt_com_modo = f"{SYSTEM_PROMPT}\n\n[MODO ATUAL: {modo}]\n\nIMPORTANTE: Responda de forma personalizada e humanizada, nunca com respostas prontas."
         
-        # Preparar mensagens para OpenAI
-        messages = [{"role": "system", "content": prompt_com_modo}]
+        # Preparar histórico para Gemini
+        # Gemini usa "user" e "model" ao invés de "user" e "assistant"
+        conversation_history = []
         
-        # Adicionar histórico
         if historico and isinstance(historico, list):
-            messages.extend(historico)
+            for msg in historico:
+                if isinstance(msg, dict) and 'role' in msg and 'content' in msg:
+                    # Converter "assistant" para "model" para Gemini
+                    role = "model" if msg['role'] == 'assistant' else msg['role']
+                    conversation_history.append({
+                        "role": role,
+                        "parts": [msg['content']]
+                    })
         
-        # Adicionar mensagem atual
-        messages.append({"role": "user", "content": mensagem})
+        print(f"\n📨 Mensagem recebida: {mensagem[:50]}...")
+        print(f"🎯 Modo: {modo}")
+        print(f"📊 Histórico: {len(historico)} mensagens")
         
-        # Chamar OpenAI
-        response = client.chat.completions.create(
-            model=MODELO,
-            messages=messages,
-            temperature=0.7,
-            max_tokens=1000
-        )
+        # Iniciar sessão de chat com histórico
+        chat_session = model.start_chat(history=conversation_history)
         
-        resposta = response.choices[0].message.content
+        # Enviar mensagem com o prompt de sistema
+        full_prompt = f"{prompt_com_modo}\n\nMensagem do usuário: {mensagem}"
+        
+        response = chat_session.send_message(full_prompt)
+        resposta = response.text
+        
+        print(f"✅ Resposta gerada: {resposta[:50]}...")
         
         return jsonify({
             'resposta': resposta,
@@ -159,14 +177,22 @@ def health():
     return jsonify({
         'status': 'ok',
         'ia_disponivel': IA_DISPONIVEL,
-        'modelo': MODELO if IA_DISPONIVEL else 'N/A'
+        'modelo': MODELO
     }), 200
 
 
 if __name__ == '__main__':
-    print("🚀 Disc You IA Backend iniciando...")
+    print("\n" + "="*60)
+    print("🚀 Disc You IA Backend (Gemini) iniciando...")
+    print("="*60)
     print(f"📍 Modelo: {MODELO if IA_DISPONIVEL else 'NÃO DISPONÍVEL'}")
     print(f"🔗 Endpoint: POST http://localhost:5000/api/chat")
-    print(f"💡 Para editar o prompt de sistema, veja a variável SYSTEM_PROMPT no topo deste arquivo")
+    print(f"💡 Health Check: GET http://localhost:5000/api/health")
+    print(f"📝 Para editar o prompt de sistema, veja a variável SYSTEM_PROMPT")
+    print("="*60 + "\n")
     
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    if not IA_DISPONIVEL:
+        print("⚠️  AVISO: Gemini API não está disponível!")
+        print("Configure a variável GEMINI_API_KEY para usar a IA\n")
+    
+    app.run(debug=False, port=5000, host='0.0.0.0')
