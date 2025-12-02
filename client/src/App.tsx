@@ -13,6 +13,7 @@ import Professions from './pages/Professions';
 import JobSearch from './pages/JobSearch';
 import AiCoaching from './pages/AiCoaching';
 import PdfReport from './pages/PdfReport';
+import ReportGenerator from './pages/ReportGenerator';
 import NotFound from './pages/NotFound';
 import { Language, translations } from './data/translations';
 
@@ -129,6 +130,7 @@ function Router({ currentLang }: { currentLang: Language }) {
       <Route path="/jobs" component={JobSearch} />
       <Route path="/coaching" component={AiCoaching} />
       <Route path="/report" component={PdfReport} />
+      <Route path="/report-generator" component={ReportGenerator} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
