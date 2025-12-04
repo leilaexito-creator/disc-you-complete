@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
+import DiscRadarChart from '@/components/DiscRadarChart';
 
 interface Profile {
   letter: string;
@@ -152,6 +153,17 @@ export default function DiscResults() {
                   ))}
                 </ul>
               </div>
+            </div>
+
+            {/* Gráfico de Radar */}
+            <div className="mb-8">
+              <h4 className="text-lg font-semibold text-teal-900 mb-4">Visualização em Radar</h4>
+              <DiscRadarChart 
+                d={profiles.find(p => p.letter === 'D')?.score || 0}
+                i={profiles.find(p => p.letter === 'I')?.score || 0}
+                s={profiles.find(p => p.letter === 'S')?.score || 0}
+                c={profiles.find(p => p.letter === 'C')?.score || 0}
+              />
             </div>
 
             {/* Gráfico de barras */}
