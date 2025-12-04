@@ -5,7 +5,7 @@ API Flask para gerar PDF completo do teste DISC
 from flask import Flask, request, send_file
 import io
 from flask_cors import CORS
-from pdf_generator_complete import gerar_relatorio_pdf
+from pdf_generator_premium import gerar_relatorio_pdf_premium as gerar_relatorio_pdf
 import logging
 
 app = Flask(__name__)
@@ -42,7 +42,7 @@ def generate_pdf_complete():
         
         logger.info(f"Gerando PDF para {nome}: D={d}, I={i}, S={s}, C={c}")
         
-        # Gerar PDF
+        # Gerar PDF Premium
         pdf_bytes = gerar_relatorio_pdf(nome, d, i, s, c)
         
         # Retornar PDF
