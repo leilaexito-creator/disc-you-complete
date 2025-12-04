@@ -159,7 +159,8 @@ export default function DiscTest() {
 
     Object.entries(answers).forEach(([questionIdStr, optionIndex]) => {
       const questionId = parseInt(questionIdStr);
-      const profile = OPTION_PROFILES[optionIndex % 4][optionIndex];
+      // Corrigir: usar optionIndex % 4 para ambos os índices
+      const profile = OPTION_PROFILES[optionIndex % 4][optionIndex % 4];
       scores[profile as DiscProfile]++;
 
       // Calcular scores por bloco
@@ -171,6 +172,16 @@ export default function DiscTest() {
 
     setDiscScores(scores);
     setBlockScores(blockScoresData);
+
+    // Salvar scores no localStorage para o relatório
+    const testResults = {
+      name: userData?.name || 'Usuário DISC',
+      date: new Date().toLocaleDateString('pt-BR'),
+      scores,
+      blockScores: blockScoresData,
+      answers
+    };
+    localStorage.setItem('discTestResults', JSON.stringify(testResults));
 
     setTestState(prev => ({
       ...prev,

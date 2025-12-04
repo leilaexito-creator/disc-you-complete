@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface DiscResults {
@@ -17,10 +17,18 @@ export default function ReportGenerator() {
   const analysisRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Carregar resultados do localStorage
-    const storedResults = localStorage.getItem('discResults');
+    // Carregar resultados do localStorage (novo formato)
+    const storedResults = localStorage.getItem('discTestResults');
     if (storedResults) {
-      setResults(JSON.parse(storedResults));
+      const testResults = JSON.parse(storedResults);
+      // Converter para o formato esperado
+      setResults({
+        nome: testResults.name || 'Usuário DISC',
+        d: testResults.scores.D || 0,
+        i: testResults.scores.I || 0,
+        s: testResults.scores.S || 0,
+        c: testResults.scores.C || 0
+      });
     }
   }, []);
 
@@ -31,6 +39,13 @@ export default function ReportGenerator() {
     setAiAnalysis('');
 
     try {
+      // Calcular percentuais
+      const total = results.d + results.i + results.s + results.c || 1;
+      const dPercent = Math.round((results.d / total) * 100);
+      const iPercent = Math.round((results.i / total) * 100);
+      const sPercent = Math.round((results.s / total) * 100);
+      const cPercent = Math.round((results.c / total) * 100);
+
       const response = await fetch('https://5004-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer/api/analyze-disc-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -39,7 +54,11 @@ export default function ReportGenerator() {
           d: results.d,
           i: results.i,
           s: results.s,
-          c: results.c
+          c: results.c,
+          d_percent: dPercent,
+          i_percent: iPercent,
+          s_percent: sPercent,
+          c_percent: cPercent
         })
       });
 
@@ -83,17 +102,25 @@ export default function ReportGenerator() {
   };
 
   const downloadPDF = async () => {
+    if (!results) return;
+
     setIsDownloading(true);
     try {
+      const total = results.d + results.i + results.s + results.c || 1;
       const response = await fetch('https://5003-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer/api/generate-pdf-complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nome: results?.nome || 'Usuário DISC',
-          d: results?.d || 0,
-          i: results?.i || 0,
-          s: results?.s || 0,
-          c: results?.c || 0
+          nome: results.nome,
+          d: results.d,
+          i: results.i,
+          s: results.s,
+          c: results.c,
+          d_percent: Math.round((results.d / total) * 100),
+          i_percent: Math.round((results.i / total) * 100),
+          s_percent: Math.round((results.s / total) * 100),
+          c_percent: Math.round((results.c / total) * 100),
+          analysis: aiAnalysis
         })
       });
 
@@ -101,16 +128,16 @@ export default function ReportGenerator() {
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `DISC-Report-${results?.nome || 'Relatorio'}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DISC-Report-${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
       window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (error) {
       console.error('Erro ao baixar PDF:', error);
-      alert('Erro ao gerar PDF');
+      alert('Erro ao baixar o relatório. Tente novamente.');
     } finally {
       setIsDownloading(false);
     }
@@ -118,133 +145,175 @@ export default function ReportGenerator() {
 
   if (!results) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-teal-900 mb-4">Nenhum resultado encontrado</h1>
-          <p className="text-teal-700 mb-6">Faça o teste DISC primeiro para gerar seu relatório</p>
-          <a href="/test" className="text-teal-600 hover:text-teal-700 underline">
-            Fazer teste DISC
-          </a>
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-8">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-3xl font-bold text-teal-900 mb-4">Nenhum teste realizado</h1>
+          <p className="text-teal-700 mb-6">Faça o teste DISC primeiro para gerar seu relatório.</p>
+          <Button onClick={() => window.location.href = '/test'} className="bg-teal-600 hover:bg-teal-700">
+            Fazer Teste DISC
+          </Button>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-teal-900 mb-2">Seu Relatório DISC Personalizado</h1>
-          <p className="text-teal-700">Análise inteligente gerada pela IA</p>
-        </div>
+  const total = results.d + results.i + results.s + results.c || 1;
+  const dPercent = Math.round((results.d / total) * 100);
+  const iPercent = Math.round((results.i / total) * 100);
+  const sPercent = Math.round((results.s / total) * 100);
+  const cPercent = Math.round((results.c / total) * 100);
 
-        {/* Layout Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Lado Esquerdo - Análise da IA */}
-          <div className="bg-white rounded-lg border-2 border-teal-200 p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-teal-900 mb-4">📝 Análise da IA</h2>
-            
-            {!aiAnalysis && !isGenerating && (
-              <div className="text-center py-12">
-                <p className="text-gray-600 mb-6">Clique no botão abaixo para gerar sua análise personalizada</p>
-                <Button
-                  onClick={startAnalysis}
-                  className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3"
-                >
-                  🤖 Gerar Análise com IA
-                </Button>
-              </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-4xl font-bold text-teal-900 mb-2">Seu Relatório DISC Personalizado</h1>
+        <p className="text-teal-700 mb-8">Análise inteligente gerada pela IA</p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Lado Esquerdo: Análise da IA */}
+          <div className="bg-white rounded-lg border-2 border-teal-200 p-8 shadow-lg">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-2xl">🤖</span>
+              <h2 className="text-2xl font-bold text-teal-900">Análise da IA</h2>
+            </div>
+
+            {!isGenerating && !aiAnalysis && (
+              <Button
+                onClick={startAnalysis}
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-semibold mb-6"
+              >
+                🤖 Gerar Análise com IA
+              </Button>
             )}
 
             {isGenerating && (
-              <div className="flex items-center justify-center py-12">
-                <div className="animate-spin">
-                  <div className="w-8 h-8 border-4 border-teal-200 border-t-teal-600 rounded-full"></div>
-                </div>
-                <span className="ml-3 text-teal-700 font-semibold">Gerando análise...</span>
+              <div className="flex items-center justify-center gap-2 mb-6 text-teal-600">
+                <div className="animate-spin rounded-full h-5 w-5 border-2 border-teal-600 border-t-transparent"></div>
+                <span>Gerando análise...</span>
               </div>
             )}
+
+            <div
+              ref={analysisRef}
+              className="prose prose-sm max-w-none text-teal-900 mb-6 max-h-96 overflow-y-auto"
+              dangerouslySetInnerHTML={{
+                __html: aiAnalysis
+                  .replace(/\n/g, '<br/>')
+                  .replace(/##\s+(.+?)(<br\/>|$)/g, '<h3 class="font-bold text-lg mt-4 mb-2">$1</h3>')
+                  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+              }}
+            />
 
             {aiAnalysis && (
-              <div
-                ref={analysisRef}
-                className="prose prose-sm max-w-none h-96 overflow-y-auto bg-gray-50 p-4 rounded border border-gray-200"
-                style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}
-              >
-                {aiAnalysis}
-              </div>
-            )}
-
-            {aiAnalysis && !isGenerating && (
               <Button
                 onClick={downloadPDF}
                 disabled={isDownloading}
-                className="w-full mt-4 bg-amber-600 hover:bg-amber-700 text-white py-3"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-semibold"
               >
                 {isDownloading ? '⏳ Gerando PDF...' : '📥 Baixar Relatório em PDF'}
               </Button>
             )}
           </div>
 
-          {/* Lado Direito - Preview do PDF */}
-          <div className="bg-white rounded-lg border-2 border-teal-200 p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-teal-900 mb-4">📄 Preview do Relatório</h2>
-            
-            <div className="bg-gray-100 p-6 rounded h-96 overflow-y-auto border border-gray-300">
-              {/* Capa do Relatório */}
-              <div className="text-center mb-8 pb-8 border-b-2 border-gray-300">
-                <h3 className="text-3xl font-bold text-teal-600 mb-2">DISC+ YOU</h3>
-                <p className="text-gray-600 mb-4">Resultado Personalizado do Teste DISC</p>
-                <div className="text-sm text-gray-700">
-                  <p><strong>Nome:</strong> {results.nome}</p>
-                  <p><strong>Data:</strong> {new Date().toLocaleDateString('pt-BR')}</p>
-                </div>
+          {/* Lado Direito: Preview do Relatório */}
+          <div className="bg-white rounded-lg border-2 border-teal-200 p-8 shadow-lg">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-2xl">📋</span>
+              <h2 className="text-2xl font-bold text-teal-900">Preview do Relatório</h2>
+            </div>
+
+            <div className="space-y-6">
+              {/* Cabeçalho */}
+              <div className="text-center pb-6 border-b-2 border-teal-200">
+                <h3 className="text-2xl font-bold text-teal-600 mb-2">DISC+ YOU</h3>
+                <p className="text-sm text-teal-600">Resultado Personalizado do Teste DISC</p>
+              </div>
+
+              {/* Informações Pessoais */}
+              <div className="bg-teal-50 p-4 rounded-lg">
+                <p className="text-sm text-teal-600 font-semibold">Nome: {results.nome}</p>
+                <p className="text-sm text-teal-600 font-semibold">Data: {new Date().toLocaleDateString('pt-BR')}</p>
               </div>
 
               {/* Resultado Geral */}
-              <div className="mb-6">
-                <h4 className="font-bold text-teal-700 mb-3">Resultado Geral do Teste</h4>
-                <table className="w-full text-xs border-collapse">
+              <div>
+                <h4 className="text-lg font-bold text-teal-900 mb-4">Resultado Geral do Teste</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="font-semibold text-red-600">D - Dominância</span>
+                    <span className="text-red-600 font-bold">{dPercent}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-red-500 h-2 rounded-full" style={{ width: `${dPercent}%` }}></div>
+                  </div>
+
+                  <div className="flex justify-between items-center mt-4">
+                    <span className="font-semibold text-orange-500">I - Influência</span>
+                    <span className="text-orange-500 font-bold">{iPercent}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-orange-500 h-2 rounded-full" style={{ width: `${iPercent}%` }}></div>
+                  </div>
+
+                  <div className="flex justify-between items-center mt-4">
+                    <span className="font-semibold text-teal-600">S - Estabilidade</span>
+                    <span className="text-teal-600 font-bold">{sPercent}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${sPercent}%` }}></div>
+                  </div>
+
+                  <div className="flex justify-between items-center mt-4">
+                    <span className="font-semibold text-blue-600">C - Conformidade</span>
+                    <span className="text-blue-600 font-bold">{cPercent}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${cPercent}%` }}></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tabela de Resultados */}
+              <div>
+                <h4 className="text-lg font-bold text-teal-900 mb-4">Tabela de Resultados</h4>
+                <table className="w-full text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b-2 border-teal-200">
+                      <th className="text-left py-2 px-2 font-bold text-teal-900">Perfil</th>
+                      <th className="text-center py-2 px-2 font-bold text-teal-900">Pontos</th>
+                      <th className="text-center py-2 px-2 font-bold text-teal-900">%</th>
+                    </tr>
+                  </thead>
                   <tbody>
-                    <tr className="border-b">
-                      <td className="font-bold text-red-600 py-1">D - Dominância</td>
-                      <td className="text-right">{results.d}/25</td>
+                    <tr className="border-b border-teal-100">
+                      <td className="py-2 px-2 text-red-600 font-semibold">D - Dominância</td>
+                      <td className="text-center py-2 px-2">{results.d}</td>
+                      <td className="text-center py-2 px-2 font-bold">{dPercent}%</td>
                     </tr>
-                    <tr className="border-b">
-                      <td className="font-bold text-orange-600 py-1">I - Influência</td>
-                      <td className="text-right">{results.i}/25</td>
+                    <tr className="border-b border-teal-100">
+                      <td className="py-2 px-2 text-orange-500 font-semibold">I - Influência</td>
+                      <td className="text-center py-2 px-2">{results.i}</td>
+                      <td className="text-center py-2 px-2 font-bold">{iPercent}%</td>
                     </tr>
-                    <tr className="border-b">
-                      <td className="font-bold text-teal-600 py-1">S - Estabilidade</td>
-                      <td className="text-right">{results.s}/25</td>
+                    <tr className="border-b border-teal-100">
+                      <td className="py-2 px-2 text-teal-600 font-semibold">S - Estabilidade</td>
+                      <td className="text-center py-2 px-2">{results.s}</td>
+                      <td className="text-center py-2 px-2 font-bold">{sPercent}%</td>
                     </tr>
                     <tr>
-                      <td className="font-bold text-blue-600 py-1">C - Conformidade</td>
-                      <td className="text-right">{results.c}/25</td>
+                      <td className="py-2 px-2 text-blue-600 font-semibold">C - Conformidade</td>
+                      <td className="text-center py-2 px-2">{results.c}</td>
+                      <td className="text-center py-2 px-2 font-bold">{cPercent}%</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              {/* Análise Preview */}
-              {aiAnalysis && (
-                <div className="text-xs text-gray-700 leading-relaxed">
-                  <p className="mb-2">{aiAnalysis.substring(0, 300)}...</p>
-                  <p className="text-gray-500 italic">... (continuação no PDF)</p>
-                </div>
-              )}
+              <p className="text-xs text-teal-600 text-center">
+                O PDF completo será gerado quando você clicar em "Baixar Relatório"
+              </p>
             </div>
-
-            <p className="text-xs text-gray-600 mt-4 text-center">
-              O PDF completo será gerado quando você clicar em "Baixar Relatório"
-            </p>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center text-gray-600 text-sm">
-          <p>© 2025 DISC+ YOU - Plataforma de Avaliação de Personalidade e Orientação de Carreira</p>
         </div>
       </div>
     </div>

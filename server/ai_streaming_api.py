@@ -51,50 +51,94 @@ def analyze_disc_stream():
         scores = {'D': d, 'I': i, 'S': s, 'C': c}
         perfil_primario = max(scores, key=scores.get)
         
-        # Criar prompt
-        prompt = f"""Você é um especialista em análise DISC. Analise o resultado do teste DISC de {nome} e gere um relatório personalizado e detalhado.
+        # Calcular percentuais
+        total = d + i + s + c or 1
+        d_pct = int((d/total)*100)
+        i_pct = int((i/total)*100)
+        s_pct = int((s/total)*100)
+        c_pct = int((c/total)*100)
+        
+        # Criar descrições baseadas nos scores
+        perfis_desc = {
+            'D': 'Dominância - Direto, decidido, ambicioso e competitivo',
+            'I': 'Influência - Comunicativo, entusiasmado, criativo e carismático',
+            'S': 'Estabilidade - Paciente, confiável, leal e empático',
+            'C': 'Conformidade - Preciso, analítico, meticuloso e inteligente'
+        }
+        
+        # Criar prompt melhorado
+        prompt = f"""Você é um especialista em análise DISC com experiência em coaching profissional. Analise o resultado do teste DISC de {nome} e gere um relatório personalizado, detalhado e inspirador.
 
-Resultado do teste DISC:
-- D (Dominância): {d}/25 ({int((d/25)*100)}%)
-- I (Influência): {i}/25 ({int((i/25)*100)}%)
-- S (Estabilidade): {s}/25 ({int((s/25)*100)}%)
-- C (Conformidade): {c}/25 ({int((c/25)*100)}%)
+RESULTADO DO TESTE DISC DE {nome.upper()}:
+- D (Dominância): {d} pontos ({d_pct}%) - {perfis_desc['D']}
+- I (Influência): {i} pontos ({i_pct}%) - {perfis_desc['I']}
+- S (Estabilidade): {s} pontos ({s_pct}%) - {perfis_desc['S']}
+- C (Conformidade): {c} pontos ({c_pct}%) - {perfis_desc['C']}
 
-Perfil Primário: {perfil_primario}
+Perfil Primário: {perfil_primario} ({scores[perfil_primario]} pontos)
+Perfil Secundário: {sorted([(k, v) for k, v in scores.items() if k != perfil_primario], key=lambda x: x[1], reverse=True)[0][0]}
 
-Gere uma análise completa e personalizada em português, usando o nome {nome} ao longo do texto. Estruture assim:
+Gere uma análise COMPLETA, DETALHADA e PERSONALIZADA em português. IMPORTANTE: Use o nome {nome} frequentemente ao longo do texto. Estruture assim:
 
 ## RESUMO EXECUTIVO
-[2-3 frases sobre o perfil geral]
+{nome} apresenta um perfil {perfil_primario} bem definido, indicando [características principais]. Essa combinação de traços sugere [potencial geral].
 
-## PERFIL NATURAL (Como {nome} é)
-[2-3 parágrafos descrevendo como {nome} é naturalmente]
+## PERFIL NATURAL (Como {nome} É Naturalmente)
+[3-4 parágrafos descrevendo em detalhes como {nome} é naturalmente, suas motivações, valores e comportamentos típicos]
 
-## PERFIL ADAPTADO (Como {nome} se comporta)
-[2-3 parágrafos sobre comportamento em situações de pressão]
+## PERFIL ADAPTADO (Como {nome} Se Comporta em Situações de Pressão)
+[3-4 parágrafos sobre como {nome} muda seu comportamento quando enfrenta desafios, pressão ou situações diferentes]
 
-## PONTOS FORTES
-[5-6 pontos fortes de {nome}]
+## ANÁLISE DETALHADA POR DIMENSÃO
 
-## ÁREAS DE DESENVOLVIMENTO
-[5-6 áreas para desenvolvimento]
+### Dimensão D - Dominância ({d_pct}%)
+[Análise específica sobre como {nome} se posiciona em relação a controle, liderança e decisões]
 
-## ESTILO DE COMUNICAÇÃO
-[1-2 parágrafos sobre como {nome} se comunica]
+### Dimensão I - Influência ({i_pct}%)
+[Análise sobre como {nome} interage com outras pessoas, sua capacidade de persuasão e networking]
 
-## PROFISSÕES RECOMENDADAS
-[8-10 profissões ideais]
+### Dimensão S - Estabilidade ({s_pct}%)
+[Análise sobre a paciência, lealdade e estabilidade emocional de {nome}]
 
-## RELACIONAMENTOS
-[1-2 parágrafos sobre relacionamentos com outros perfis]
+### Dimensão C - Conformidade ({c_pct}%)
+[Análise sobre como {nome} lida com regras, detalhes e qualidade]
 
-## PLANO DE AÇÃO
-[5-6 ações práticas]
+## PONTOS FORTES DE {nome.upper()}
+- [Ponto forte 1 com explicação]
+- [Ponto forte 2 com explicação]
+- [Ponto forte 3 com explicação]
+- [Ponto forte 4 com explicação]
+- [Ponto forte 5 com explicação]
+- [Ponto forte 6 com explicação]
 
-## CONCLUSÃO
-[Mensagem motivadora para {nome}]
+## ÁREAS DE DESENVOLVIMENTO PARA {nome.upper()}
+- [Área 1 com sugestão de melhoria]
+- [Área 2 com sugestão de melhoria]
+- [Área 3 com sugestão de melhoria]
+- [Área 4 com sugestão de melhoria]
+- [Área 5 com sugestão de melhoria]
 
-Seja detalhado, personalizado e inspirador. Use o nome {nome} frequentemente."""
+## ESTILO DE COMUNICAÇÃO DE {nome.upper()}
+[2-3 parágrafos detalhando como {nome} prefere se comunicar, que tipo de feedback responde melhor, e como outras pessoas devem se comunicar com {nome} para melhor resultado]
+
+## PROFISSÕES IDEAIS PARA {nome.upper()}
+[10-12 profissões específicas que combinam com o perfil de {nome}, com breve explicação de por que cada uma é adequada]
+
+## RELACIONAMENTOS E DINÂMICA COM OUTROS PERFIS
+[Análise de como {nome} se relaciona com pessoas de cada tipo DISC - D, I, S, C - e dicas para melhorar essas relações]
+
+## PLANO DE AÇÃO PARA {nome.upper()}
+1. [Ação prática 1 com objetivo claro]
+2. [Ação prática 2 com objetivo claro]
+3. [Ação prática 3 com objetivo claro]
+4. [Ação prática 4 com objetivo claro]
+5. [Ação prática 5 com objetivo claro]
+6. [Ação prática 6 com objetivo claro]
+
+## CONCLUSÃO E MENSAGEM MOTIVADORA
+[2-3 parágrafos finais com mensagem inspiradora e motivadora especificamente para {nome}, reconhecendo seus pontos fortes e encorajando seu desenvolvimento]
+
+IMPORTANTE: Seja MUITO detalhado, MUITO personalizado, MUITO específico. Use o nome {nome} pelo menos 20 vezes ao longo do texto. Cada seção deve ter 2-4 parágrafos bem desenvolvidos. Seja inspirador e prático."""
         
         def generate():
             """Generator para streaming"""
