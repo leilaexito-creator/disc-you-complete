@@ -155,26 +155,40 @@ export default function DiscResults() {
               </div>
             </div>
 
-            {/* Gráfico de Radar */}
-            <div className="mb-8">
-              <h4 className="text-lg font-semibold text-teal-900 mb-4">Visualização em Radar</h4>
-              <DiscRadarChart 
-                d={profiles.find(p => p.letter === 'D')?.score || 0}
-                i={profiles.find(p => p.letter === 'I')?.score || 0}
-                s={profiles.find(p => p.letter === 'S')?.score || 0}
-                c={profiles.find(p => p.letter === 'C')?.score || 0}
-              />
+            {/* Gráfico de Radar - Compacto */}
+            <div className="mb-6 bg-gradient-to-br from-teal-50 to-cyan-50 p-6 rounded-lg border border-teal-200">
+              <h4 className="text-lg font-semibold text-teal-900 mb-4 text-center">Seu Perfil em Radar</h4>
+              <div style={{ height: '280px' }}>
+                <DiscRadarChart 
+                  d={profiles.find(p => p.letter === 'D')?.score || 0}
+                  i={profiles.find(p => p.letter === 'I')?.score || 0}
+                  s={profiles.find(p => p.letter === 'S')?.score || 0}
+                  c={profiles.find(p => p.letter === 'C')?.score || 0}
+                />
+              </div>
             </div>
 
-            {/* Gráfico de barras */}
-            <div className="bg-gray-50 p-6 rounded-lg">
+            {/* Botão Baixar PDF - Destaque */}
+            <div className="mb-6">
+              <Button 
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 text-lg font-semibold rounded-lg shadow-md"
+                onClick={handleDownloadPDF}
+                disabled={isDownloading}
+              >
+                📥 {isDownloading ? 'Gerando Relatório...' : 'Baixar Relatório Completo'}
+              </Button>
+            </div>
+
+            {/* Gráfico de barras - Compacto */}
+            <div className="bg-gray-50 p-4 rounded-lg mb-6">
+              <h4 className="text-sm font-semibold text-teal-900 mb-4">Scores Detalhados</h4>
               {profiles.map(profile => (
-                <div key={profile.letter} className="mb-4">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-semibold text-gray-700">{profile.letter} - {profile.name}</span>
-                    <span className="text-teal-600 font-bold">{profile.score}/25</span>
+                <div key={profile.letter} className="mb-3">
+                  <div className="flex justify-between mb-1">
+                    <span className="font-semibold text-gray-700 text-sm">{profile.letter} - {profile.name}</span>
+                    <span className="text-teal-600 font-bold text-sm">{profile.score}/25</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
                     <div 
                       style={{ 
                         width: `${(profile.score / 25) * 100}%`,
@@ -212,14 +226,7 @@ export default function DiscResults() {
         </div>
 
         {/* Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Button 
-            className="bg-amber-600 hover:bg-amber-700 text-white py-3 text-lg"
-            onClick={handleDownloadPDF}
-            disabled={isDownloading}
-          >
-            📥 {isDownloading ? 'Gerando...' : 'Baixar Relatório'}
-          </Button>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Button className="bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
             Ver Profissões
           </Button>
