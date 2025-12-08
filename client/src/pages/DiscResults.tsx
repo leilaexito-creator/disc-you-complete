@@ -14,20 +14,21 @@ interface Profile {
 }
 
 export default function DiscResults() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
-    const storedResults = localStorage.getItem('discResults');
+    const storedResults = localStorage.getItem('discTestResults');
     if (storedResults) {
       const results = JSON.parse(storedResults);
+      const scores = results.scores;
       
       const profilesData: Profile[] = [
         {
           letter: 'D',
           name: 'Dominância',
-          score: results.d || 0,
+          score: scores.D || 0,
           description: 'Você é direto, decidido e focado em resultados. Gosta de desafios e competição.',
           strengths: ['Liderança', 'Decisão', 'Competitividade', 'Foco em resultados'],
           challenges: ['Impaciência', 'Agressividade', 'Dificuldade em ouvir', 'Rigidez'],
@@ -36,7 +37,7 @@ export default function DiscResults() {
         {
           letter: 'I',
           name: 'Influência',
-          score: results.i || 0,
+          score: scores.I || 0,
           description: 'Você é comunicativo, entusiasmado e gosta de estar cercado de pessoas.',
           strengths: ['Comunicação', 'Entusiasmo', 'Criatividade', 'Carisma', 'Otimismo'],
           challenges: ['Impulsividade', 'Falta de foco', 'Dificuldade com detalhes', 'Superficialidade'],
@@ -45,7 +46,7 @@ export default function DiscResults() {
         {
           letter: 'S',
           name: 'Estabilidade',
-          score: results.s || 0,
+          score: scores.S || 0,
           description: 'Você é paciente, confiável e valoriza a harmonia e a estabilidade.',
           strengths: ['Paciência', 'Confiabilidade', 'Harmonia', 'Lealdade', 'Empatia'],
           challenges: ['Resistência à mudança', 'Passividade', 'Dificuldade em tomar decisões', 'Falta de iniciativa'],
@@ -54,7 +55,7 @@ export default function DiscResults() {
         {
           letter: 'C',
           name: 'Conformidade',
-          score: results.c || 0,
+          score: scores.C || 0,
           description: 'Você é cuidadoso, preciso e valoriza a qualidade e a excelência.',
           strengths: ['Atenção aos detalhes', 'Qualidade', 'Análise', 'Precisão', 'Organização'],
           challenges: ['Perfeccionismo', 'Crítica excessiva', 'Rigidez', 'Dificuldade em delegar'],
@@ -227,15 +228,21 @@ export default function DiscResults() {
 
         {/* Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Button className="bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
-            Ver Profissões
-          </Button>
-          <Button className="bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
-            Buscar Vagas
-          </Button>
-          <Button className="bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
-            Mentoria
-          </Button>
+          <a href="/professions">
+            <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
+              Ver Profissões
+            </Button>
+          </a>
+          <a href="/jobs">
+            <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
+              Buscar Vagas
+            </Button>
+          </a>
+          <a href="/coaching">
+            <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-lg">
+              Mentoria
+            </Button>
+          </a>
         </div>
       </div>
 
