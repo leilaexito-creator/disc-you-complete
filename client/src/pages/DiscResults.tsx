@@ -204,6 +204,69 @@ export default function DiscResults() {
           </div>
         )}
 
+        {/* Análise Detalhada por Etapa */}
+        <div className="bg-white rounded-lg border-2 border-teal-200 p-8 mb-8 shadow-lg">
+          <h2 className="text-2xl font-bold text-teal-900 mb-6">📊 Análise Detalhada por Etapa</h2>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Natural */}
+            <div className="border-l-4 border-teal-600 pl-4">
+              <h3 className="text-lg font-bold text-teal-900 mb-2">🌱 Como Você É (Natural)</h3>
+              <p className="text-gray-700 text-sm mb-3">
+                Esta etapa revela seu comportamento natural, sem filtros ou adaptações. É como você realmente é quando não está tentando se adequar a expectativas externas.
+              </p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>✓ Seu verdadeiro padrão de comportamento</li>
+                <li>✓ Preferências naturais de interação</li>
+                <li>✓ Motivações intrínsecas</li>
+                <li>✓ Reações espontâneas em situações</li>
+              </ul>
+            </div>
+
+            {/* Adaptado */}
+            <div className="border-l-4 border-orange-500 pl-4">
+              <h3 className="text-lg font-bold text-orange-600 mb-2">💼 Como Você Age no Trabalho (Adaptado)</h3>
+              <p className="text-gray-700 text-sm mb-3">
+                Mostra como você se comporta no ambiente profissional. Pode ser diferente de seu comportamento natural, refletindo adaptações às demandas do trabalho.
+              </p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>✓ Comportamento profissional</li>
+                <li>✓ Adaptações ao ambiente corporativo</li>
+                <li>✓ Estilo de liderança e colaboração</li>
+                <li>✓ Resposta a pressão e prazos</li>
+              </ul>
+            </div>
+
+            {/* Valores */}
+            <div className="border-l-4 border-cyan-500 pl-4">
+              <h3 className="text-lg font-bold text-cyan-600 mb-2">🎯 O Que Importa para Você (Valores)</h3>
+              <p className="text-gray-700 text-sm mb-3">
+                Reflete o que você realmente valoriza na vida. Seus princípios, prioridades e aquilo que te motiva profundamente.
+              </p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>✓ Valores fundamentais</li>
+                <li>✓ Prioridades de vida</li>
+                <li>✓ O que te motiva intrinsecamente</li>
+                <li>✓ Equilíbrio entre carreira e vida pessoal</li>
+              </ul>
+            </div>
+
+            {/* Psicológico */}
+            <div className="border-l-4 border-purple-500 pl-4">
+              <h3 className="text-lg font-bold text-purple-600 mb-2">🧠 Como Você Pensa (Psicológico)</h3>
+              <p className="text-gray-700 text-sm mb-3">
+                Revela seu processo de pensamento, como você processa informações e toma decisões. Seu padrão cognitivo e estilo de aprendizado.
+              </p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>✓ Estilo de pensamento</li>
+                <li>✓ Processo de tomada de decisão</li>
+                <li>✓ Forma de processar informações</li>
+                <li>✓ Padrões de aprendizado</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
         {/* Other Profiles */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {profiles.filter(p => p.letter !== primaryProfile?.letter).map(profile => (
