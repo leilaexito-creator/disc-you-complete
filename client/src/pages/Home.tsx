@@ -1,6 +1,8 @@
 import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
 import FeatureCard from '@/components/FeatureCard';
+import TestimonialCard from '@/components/TestimonialCard';
+import { testimonials } from '@/data/testimonials';
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -133,6 +135,24 @@ export default function Home() {
                 ))}
               </ul>
             </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Testimonials Section */}
+      <div className="mt-16">
+        <h2 className="text-3xl font-bold text-gray-900 mb-8">O Que Dizem Nossos Usuários</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {testimonials.map((testimonial) => (
+            <TestimonialCard
+              key={testimonial.id}
+              name={testimonial.name}
+              profession={testimonial.profession}
+              avatar={testimonial.avatar}
+              rating={testimonial.rating}
+              testimonial={testimonial.testimonial}
+              discProfile={testimonial.discProfile}
+            />
           ))}
         </div>
       </div>
