@@ -31,9 +31,18 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50">
-      {/* Header */}
-      <header className="bg-teal-600 text-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      {/* Header com cores multicoloridas */}
+      <header className="sticky top-0 z-50 shadow-lg">
+        {/* Barra multicolorida no topo */}
+        <div className="h-1 flex">
+          <div className="flex-1 bg-red-500"></div>
+          <div className="flex-1 bg-orange-500"></div>
+          <div className="flex-1 bg-teal-500"></div>
+          <div className="flex-1 bg-blue-600"></div>
+        </div>
+        {/* Navbar branca com navegação */}
+        <div className="bg-white text-gray-900 border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
           {/* Logo */}
           <div className="flex items-center gap-2">
             <div className="text-3xl font-bold">DISC+</div>
@@ -46,7 +55,7 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
               <a
                 key={item.path}
                 href={item.path}
-                className="text-white hover:text-teal-100 transition-colors font-semibold"
+                className="text-gray-700 hover:text-blue-600 transition-colors font-semibold"
               >
                 {item.label}
               </a>
@@ -58,7 +67,7 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
             <select
               value={currentLang}
               onChange={(e) => onLanguageChange(e.target.value as Language)}
-              className="bg-teal-700 text-white px-3 py-2 rounded-lg border border-teal-500 hover:border-teal-300 transition-colors"
+              className="bg-white text-gray-700 px-3 py-2 rounded-lg border border-gray-300 hover:border-gray-400 transition-colors"
             >
               <option value="pt">🇧🇷 PT</option>
               <option value="en">🇺🇸 EN</option>
@@ -70,7 +79,7 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
               <option value="zh">🇨🇳 ZH</option>
             </select>
 
-            <button className="bg-white text-teal-600 px-4 py-2 rounded-lg font-semibold hover:bg-teal-50 transition-colors">
+              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
               {translations[currentLang].nav.login}
             </button>
 
@@ -86,12 +95,12 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden bg-teal-700 px-4 py-4 space-y-2">
+          <nav className="md:hidden bg-gray-50 px-4 py-4 space-y-2 border-t border-gray-200">
             {navItems.map(item => (
               <a
                 key={item.path}
                 href={item.path}
-                className="block text-white hover:text-teal-100 transition-colors font-semibold py-2"
+                className="block text-gray-700 hover:text-blue-600 transition-colors font-semibold py-2"
                 onClick={() => setIsMenuOpen(false)}
               >
                 {item.label}
@@ -99,6 +108,7 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
             ))}
           </nav>
         )}
+        </div>
       </header>
 
       {/* Main Content */}

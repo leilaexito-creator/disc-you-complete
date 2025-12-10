@@ -18,7 +18,7 @@ export default function FeatureCard({
   variant = 'default',
 }: FeatureCardProps) {
   return (
-    <div className="bg-white rounded-lg border-l-4 border-blue-600 shadow-md hover:shadow-xl transition-all duration-300 p-6 cursor-pointer hover:translate-y-[-4px]">
+    <div className="bg-white rounded-lg border-l-4 border-blue-600 shadow-md hover:shadow-2xl transition-all duration-300 p-6 cursor-pointer hover:translate-y-[-6px] hover:border-l-blue-700 group">
       {/* Icon */}
       <div className="mb-4 text-5xl">{icon}</div>
 
