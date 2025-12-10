@@ -48,7 +48,7 @@ export default function AiCoaching() {
       // Construir URL pública do servidor de chat
       const chatServerUrl = window.location.hostname === 'localhost' 
         ? 'http://localhost:5000/api/chat'
-        : `https://${window.location.hostname.replace('3000', '5000')}/api/chat`;
+        : `https://5000-${window.location.hostname.split('-').slice(1).join('-')}/api/chat`;
       
       const response = await fetch(chatServerUrl, {
         method: 'POST',

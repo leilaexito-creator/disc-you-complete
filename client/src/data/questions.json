@@ -1,0 +1,196 @@
+{
+  "disc": [
+    {
+      "id": 1,
+      "pergunta": "Quando enfrento um desafio, eu prefiro:",
+      "opcoes": [
+        { "letra": "D", "texto": "Atacar o problema de frente e encontrar soluções rápidas" },
+        { "letra": "I", "texto": "Conversar com outras pessoas para gerar ideias criativas" },
+        { "letra": "S", "texto": "Analisar cuidadosamente antes de tomar qualquer decisão" },
+        { "letra": "C", "texto": "Seguir um processo estruturado e bem definido" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "No trabalho, meus colegas me descrevem como alguém que é:",
+      "opcoes": [
+        { "letra": "D", "texto": "Direto, decidido e focado em resultados" },
+        { "letra": "I", "texto": "Entusiasmado, comunicativo e motivador" },
+        { "letra": "S", "texto": "Confiável, paciente e apoiador" },
+        { "letra": "C", "texto": "Preciso, detalhista e exigente com qualidade" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Quando preciso tomar uma decisão importante, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Decido rapidamente baseado em meu instinto" },
+        { "letra": "I", "texto": "Consulto outras pessoas para ouvir suas perspectivas" },
+        { "letra": "S", "texto": "Tomo tempo para refletir e considerar todas as opções" },
+        { "letra": "C", "texto": "Reúno dados e sigo um processo lógico" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Em um ambiente de trabalho, eu me sinto mais motivado quando:",
+      "opcoes": [
+        { "letra": "D", "texto": "Tenho autonomia e posso liderar projetos importantes" },
+        { "letra": "I", "texto": "Posso trabalhar com pessoas e criar conexões significativas" },
+        { "letra": "S", "texto": "Tenho estabilidade e um ambiente previsível" },
+        { "letra": "C", "texto": "Posso fazer um trabalho de qualidade e bem fundamentado" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Quando as coisas não saem como planejado, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Adapto rapidamente e busco uma nova estratégia" },
+        { "letra": "I", "texto": "Vejo como uma oportunidade de aprender algo novo" },
+        { "letra": "S", "texto": "Fico um pouco desconfortável, mas sigo em frente" },
+        { "letra": "C", "texto": "Analiso o que deu errado para evitar no futuro" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Meu estilo de comunicação é geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Direto, objetivo e focado em resultados" },
+        { "letra": "I", "texto": "Amigável, entusiasmado e focado em pessoas" },
+        { "letra": "S", "texto": "Calmo, ouvinte e apoiador" },
+        { "letra": "C", "texto": "Preciso, bem pensado e baseado em fatos" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Em um conflito, eu geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Defendo meu ponto de vista com convicção" },
+        { "letra": "I", "texto": "Busco encontrar um ponto em comum e manter a harmonia" },
+        { "letra": "S", "texto": "Evito confronto e prefiro ceder para manter a paz" },
+        { "letra": "C", "texto": "Analiso os fatos e busco a solução mais lógica" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "Quando trabalho em equipe, meu papel é geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Liderar e direcionar o grupo para atingir objetivos" },
+        { "letra": "I", "texto": "Motivar e inspirar os membros da equipe" },
+        { "letra": "S", "texto": "Apoiar e garantir que todos se sintam incluídos" },
+        { "letra": "C", "texto": "Garantir que tudo seja feito corretamente e com qualidade" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Meu maior medo profissional é:",
+      "opcoes": [
+        { "letra": "D", "texto": "Perder o controle ou não atingir meus objetivos" },
+        { "letra": "I", "texto": "Ser rejeitado ou não ser aceito pelos outros" },
+        { "letra": "S", "texto": "Perder segurança ou estabilidade" },
+        { "letra": "C", "texto": "Cometer um erro ou fazer algo incorretamente" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Quando recebo feedback, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Quer saber como melhorar para vencer a próxima vez" },
+        { "letra": "I", "texto": "Aprecio o reconhecimento e o encorajamento" },
+        { "letra": "S", "texto": "Fico um pouco inseguro, mas reconheço a importância" },
+        { "letra": "C", "texto": "Analiso detalhadamente para entender exatamente o que melhorar" }
+      ]
+    }
+  ],
+  "psychological_types": [
+    {
+      "id": 1,
+      "pergunta": "Em uma festa ou evento social, eu:",
+      "opcoes": [
+        { "letra": "E", "texto": "Circulo pela sala, conheco pessoas novas e me divirto" },
+        { "letra": "I", "texto": "Fico com um pequeno grupo de pessoas que conheço bem" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 2,
+      "pergunta": "Quando aprendo algo novo, eu prefiro:",
+      "opcoes": [
+        { "letra": "S", "texto": "Entender os detalhes práticos e como usar imediatamente" },
+        { "letra": "N", "texto": "Ver o quadro geral e as possibilidades futuras" }
+      ],
+      "dimensao": "S/N"
+    },
+    {
+      "id": 3,
+      "pergunta": "Quando preciso tomar uma decisão importante, eu confio mais em:",
+      "opcoes": [
+        { "letra": "T", "texto": "Lógica e análise objetiva dos fatos" },
+        { "letra": "F", "texto": "Meus valores pessoais e como isso afeta as pessoas" }
+      ],
+      "dimensao": "T/F"
+    },
+    {
+      "id": 4,
+      "pergunta": "Meu estilo de vida é mais:",
+      "opcoes": [
+        { "letra": "J", "texto": "Organizado, planejado e com rotinas bem definidas" },
+        { "letra": "P", "texto": "Flexível, espontâneo e aberto a mudanças" }
+      ],
+      "dimensao": "J/P"
+    },
+    {
+      "id": 5,
+      "pergunta": "Eu me sinto mais energizado quando:",
+      "opcoes": [
+        { "letra": "E", "texto": "Estou ao redor de outras pessoas e em ambientes movimentados" },
+        { "letra": "I", "texto": "Estou em tempo sozinho para reflexão e recarga" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 6,
+      "pergunta": "Quando enfrento um problema, eu:",
+      "opcoes": [
+        { "letra": "S", "texto": "Foco no que está acontecendo agora e nos fatos concretos" },
+        { "letra": "N", "texto": "Vejo padrões e possibilidades de como isso poderia evoluir" }
+      ],
+      "dimensao": "S/N"
+    },
+    {
+      "id": 7,
+      "pergunta": "O que é mais importante para mim é:",
+      "opcoes": [
+        { "letra": "T", "texto": "Ser justo, consistente e seguir princípios lógicos" },
+        { "letra": "F", "texto": "Ser compassivo, compreensivo e considerar o bem-estar das pessoas" }
+      ],
+      "dimensao": "T/F"
+    },
+    {
+      "id": 8,
+      "pergunta": "Meu ambiente de trabalho ideal é:",
+      "opcoes": [
+        { "letra": "J", "texto": "Bem estruturado com metas claras e prazos definidos" },
+        { "letra": "P", "texto": "Flexível com espaço para criatividade e adaptação" }
+      ],
+      "dimensao": "J/P"
+    },
+    {
+      "id": 9,
+      "pergunta": "Quando estou em um grupo, eu geralmente:",
+      "opcoes": [
+        { "letra": "E", "texto": "Falo bastante e compartilho meus pensamentos livremente" },
+        { "letra": "I", "texto": "Ouço mais do que falo e observo antes de participar" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 10,
+      "pergunta": "Eu prefiro trabalhar com:",
+      "opcoes": [
+        { "letra": "S", "texto": "Dados concretos, experiências passadas e métodos comprovados" },
+        { "letra": "N", "texto": "Teorias, conceitos abstratos e novas possibilidades" }
+      ],
+      "dimensao": "S/N"
+    }
+  ]
+}
