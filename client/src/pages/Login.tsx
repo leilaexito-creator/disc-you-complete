@@ -78,9 +78,18 @@ export default function Login() {
 
             {/* Senha */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Senha
-              </label>
+              <div className="flex justify-between items-center mb-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  Senha
+                </label>
+                <button
+                  type="button"
+                  onClick={() => navigate('/forgot-password')}
+                  className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
               <input
                 type="password"
                 name="password"

@@ -14,6 +14,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  requestPasswordReset: (email: string) => Promise<string>; // Retorna token
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -106,6 +108,68 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
   };
 
+  const requestPasswordReset = async (email: string) => {
+    const users = JSON.parse(localStorage.getItem('discUsers') || '[]');
+    
+    const foundUser = users.find((u: any) => u.email === email);
+    
+    if (!foundUser) {
+      throw new Error('Email não encontrado');
+    }
+
+    // Gerar token único
+    const token = `reset_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    
+    // Salvar token com expiração (1 hora)
+    const resetTokens = JSON.parse(localStorage.getItem('discResetTokens') || '{}');
+    resetTokens[token] = {
+      email,
+      expiresAt: Date.now() + (60 * 60 * 1000), // 1 hora
+      used: false
+    };
+    localStorage.setItem('discResetTokens', JSON.stringify(resetTokens));
+    
+    return token;
+  };
+
+  const resetPassword = async (token: string, newPassword: string) => {
+    // Validar token
+    const resetTokens = JSON.parse(localStorage.getItem('discResetTokens') || '{}');
+    const resetData = resetTokens[token];
+    
+    if (!resetData) {
+      throw new Error('Token inválido');
+    }
+    
+    if (resetData.expiresAt < Date.now()) {
+      throw new Error('Token expirado');
+    }
+    
+    if (resetData.used) {
+      throw new Error('Token já foi utilizado');
+    }
+    
+    // Validar nova senha
+    if (newPassword.length < 6) {
+      throw new Error('A senha deve ter no mínimo 6 caracteres');
+    }
+    
+    // Atualizar senha do usuário
+    const users = JSON.parse(localStorage.getItem('discUsers') || '[]');
+    const userIndex = users.findIndex((u: any) => u.email === resetData.email);
+    
+    if (userIndex === -1) {
+      throw new Error('Usuário não encontrado');
+    }
+    
+    users[userIndex].password = newPassword;
+    localStorage.setItem('discUsers', JSON.stringify(users));
+    
+    // Marcar token como usado
+    resetTokens[token].used = true;
+    localStorage.setItem('discResetTokens', JSON.stringify(resetTokens));
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -114,7 +178,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         signup,
         login,
         logout,
-        isAuthenticated: !!user
+        isAuthenticated: !!user,
+        requestPasswordReset,
+        resetPassword
       }}
     >
       {children}

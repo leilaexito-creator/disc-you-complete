@@ -18,6 +18,8 @@ import PdfReport from './pages/PdfReport';
 import ReportGenerator from './pages/ReportGenerator';
 import SignUp from './pages/SignUp';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import NotFound from './pages/NotFound';
 import { Language, translations } from './data/translations';
 
@@ -186,6 +188,8 @@ function Router({ currentLang }: { currentLang: Language }) {
       <Route path="/report-generator" component={ReportGenerator} />
       <Route path="/signup" component={SignUp} />
       <Route path="/login" component={Login} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
