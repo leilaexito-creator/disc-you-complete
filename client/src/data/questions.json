@@ -192,5 +192,209 @@
       ],
       "dimensao": "S/N"
     }
+  ],
+  "values": [
+    {
+      "id": 1,
+      "pergunta": "O que é mais importante para você na vida?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Alcançar meus objetivos e ter sucesso profissional" },
+        { "valor": "Relacionamentos", "texto": "Cultivar conexões significativas com pessoas" },
+        { "valor": "Criatividade", "texto": "Expressar minha criatividade e inovação" },
+        { "valor": "Segurança", "texto": "Ter estabilidade financeira e emocional" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "Qual dessas situações o deixaria mais frustrado?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Não conseguir atingir uma meta importante" },
+        { "valor": "Relacionamentos", "texto": "Sentir-se isolado ou rejeitado pelos outros" },
+        { "valor": "Criatividade", "texto": "Ser forçado a seguir regras rígidas sem flexibilidade" },
+        { "valor": "Segurança", "texto": "Enfrentar incerteza ou mudanças drásticas" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Como você prefere passar seu tempo livre?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Trabalhando em projetos pessoais para crescimento" },
+        { "valor": "Relacionamentos", "texto": "Com amigos e família, criando memórias juntos" },
+        { "valor": "Criatividade", "texto": "Explorando novas ideias, hobbies artísticos ou intelectuais" },
+        { "valor": "Segurança", "texto": "Relaxando em um ambiente confortável e previsível" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Qual é seu maior motivador no trabalho?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Reconhecimento, promoção e progresso na carreira" },
+        { "valor": "Relacionamentos", "texto": "Trabalhar com um time unido e colaborativo" },
+        { "valor": "Criatividade", "texto": "Ter liberdade para inovar e experimentar novas abordagens" },
+        { "valor": "Segurança", "texto": "Ter um trabalho estável com benefícios e segurança" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Se pudesse mudar uma coisa no mundo, seria:",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Criar mais oportunidades para as pessoas alcançarem seus sonhos" },
+        { "valor": "Relacionamentos", "texto": "Aumentar a empatia e a compreensão entre as pessoas" },
+        { "valor": "Criatividade", "texto": "Permitir que as pessoas sejam mais criativas e inovadoras" },
+        { "valor": "Segurança", "texto": "Garantir segurança e bem-estar para todos" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Qual tipo de ambiente o torna mais feliz?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Um ambiente competitivo onde posso demonstrar minha competência" },
+        { "valor": "Relacionamentos", "texto": "Um ambiente acolhedor onde as pessoas se cuidam mutuamente" },
+        { "valor": "Criatividade", "texto": "Um ambiente dinâmico e cheio de possibilidades novas" },
+        { "valor": "Segurança", "texto": "Um ambiente calmo, previsível e bem organizado" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Quando toma decisões importantes, o que pesa mais?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Como isso vai me ajudar a alcançar meus objetivos" },
+        { "valor": "Relacionamentos", "texto": "Como isso vai afetar as pessoas que amo" },
+        { "valor": "Criatividade", "texto": "Se isso me permite ser autêntico e criativo" },
+        { "valor": "Segurança", "texto": "Se isso é seguro e previsível" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "O que você mais valoriza em uma amizade?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Amigos que me desafiam a ser melhor" },
+        { "valor": "Relacionamentos", "texto": "Amigos que realmente me entendem e apoiam" },
+        { "valor": "Criatividade", "texto": "Amigos que pensam diferente e me inspiram" },
+        { "valor": "Segurança", "texto": "Amigos leais e confiáveis que sempre estarão lá" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Qual é seu maior sonho?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Ser reconhecido como um líder ou especialista na minha área" },
+        { "valor": "Relacionamentos", "texto": "Ter uma vida familiar feliz e relacionamentos significativos" },
+        { "valor": "Criatividade", "texto": "Deixar um legado criativo que inspire outros" },
+        { "valor": "Segurança", "texto": "Ter uma vida tranquila e segura com as pessoas que amo" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Como você gostaria de ser lembrado?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Como alguém que alcançou grandes coisas e deixou um impacto" },
+        { "valor": "Relacionamentos", "texto": "Como alguém que amou e foi amado profundamente" },
+        { "valor": "Criatividade", "texto": "Como alguém que criou algo belo e original" },
+        { "valor": "Segurança", "texto": "Como alguém confiável, leal e que cuidou bem dos seus" }
+      ]
+    }
+  ],
+  "multiple_intelligences": [
+    {
+      "id": 1,
+      "pergunta": "Quando preciso resolver um problema, eu:",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Analiso dados, números e padrões lógicos" },
+        { "inteligencia": "Linguística", "texto": "Uso palavras, discussão e escrita para explorar" },
+        { "inteligencia": "Espacial", "texto": "Visualizo mentalmente e penso em imagens" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Uso meu corpo ou faço experimentos práticos" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "Qual atividade o deixa mais absorto e feliz?",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Ouvir, cantar ou tocar música" },
+        { "inteligencia": "Interpessoal", "texto": "Conversar, colaborar e entender outras pessoas" },
+        { "inteligencia": "Intrapessoal", "texto": "Refletir, meditar e explorar meus pensamentos" },
+        { "inteligencia": "Naturalista", "texto": "Estar na natureza e observar o mundo natural" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Como você aprende melhor?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Através de lógica, fórmulas e sistemas estruturados" },
+        { "inteligencia": "Linguística", "texto": "Através de leitura, escrita e discussão" },
+        { "inteligencia": "Espacial", "texto": "Através de diagramas, mapas e visualizações" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Através de prática, movimento e experiência direta" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Qual dessas profissões mais o atrai?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Cientista, programador, engenheiro, contador" },
+        { "inteligencia": "Linguística", "texto": "Escritor, jornalista, professor, advogado" },
+        { "inteligencia": "Espacial", "texto": "Arquiteto, designer, piloto, artista visual" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Atleta, dançarino, cirurgião, artesão" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Quando criança, você gostava de:",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Cantar, dançar ou brincar com sons" },
+        { "inteligencia": "Interpessoal", "texto": "Brincar em grupo, liderar ou ajudar outros" },
+        { "inteligencia": "Intrapessoal", "texto": "Brincar sozinho, imaginar e sonhar acordado" },
+        { "inteligencia": "Naturalista", "texto": "Explorar a natureza, coletar coisas, observar animais" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Qual é sua maior força?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Resolver problemas complexos e pensar criticamente" },
+        { "inteligencia": "Linguística", "texto": "Comunicar ideias claramente e persuadir pessoas" },
+        { "inteligencia": "Espacial", "texto": "Visualizar soluções e pensar em 3D" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Coordenação, destreza e controle do corpo" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Em um projeto de grupo, você naturalmente:",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Cria harmonia e ritmo no trabalho do grupo" },
+        { "inteligencia": "Interpessoal", "texto": "Facilita comunicação e mantém o grupo unido" },
+        { "inteligencia": "Intrapessoal", "texto": "Reflete sobre objetivos e oferece perspectiva pessoal" },
+        { "inteligencia": "Naturalista", "texto": "Vê padrões e conexões entre diferentes elementos" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "O que mais o frustra em um trabalho?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Falta de lógica ou inconsistências nos processos" },
+        { "inteligencia": "Linguística", "texto": "Comunicação pobre ou falta de clareza" },
+        { "inteligencia": "Espacial", "texto": "Ambientes desorganizados ou sem criatividade visual" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Ficar sentado demais sem movimento ou ação" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Como você gasta seu dinheiro de lazer?",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Concertos, aulas de música, instrumentos" },
+        { "inteligencia": "Interpessoal", "texto": "Viagens, eventos sociais, experiências com amigos" },
+        { "inteligencia": "Intrapessoal", "texto": "Retiros, livros, cursos de autoconhecimento" },
+        { "inteligencia": "Naturalista", "texto": "Viagens para natureza, parques, ecoturismo" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Qual é seu hobby favorito?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Quebra-cabeças, jogos de estratégia, programação" },
+        { "inteligencia": "Linguística", "texto": "Leitura, escrita, podcasts, discussões" },
+        { "inteligencia": "Espacial", "texto": "Desenho, pintura, fotografia, design" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Esportes, dança, yoga, atividades ao ar livre" }
+      ]
+    }
   ]
 }

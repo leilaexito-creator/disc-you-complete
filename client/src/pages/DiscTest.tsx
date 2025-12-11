@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useLocation } from 'wouter';
@@ -12,7 +12,7 @@ interface FormData {
 
 interface Answer {
   questionId: number;
-  section: 'disc' | 'psychological';
+  section: 'disc' | 'psychological' | 'values' | 'intelligences';
   answer: string;
 }
 
@@ -24,29 +24,53 @@ interface DiscScores {
 }
 
 interface PsychologicalTypes {
-  EI: string; // E or I
-  SN: string; // S or N
-  TF: string; // T or F
-  JP: string; // J or P
+  EI: string;
+  SN: string;
+  TF: string;
+  JP: string;
+}
+
+interface ValueScores {
+  Realização: number;
+  Relacionamentos: number;
+  Criatividade: number;
+  Segurança: number;
+}
+
+interface IntelligenceScores {
+  'Lógica-Matemática': number;
+  'Linguística': number;
+  'Espacial': number;
+  'Corporal-Cinestésica': number;
+  'Musical': number;
+  'Interpessoal': number;
+  'Intrapessoal': number;
+  'Naturalista': number;
 }
 
 export default function DiscTest() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<'form' | 'test' | 'completion'>('form');
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', age: '' });
-  const [currentSection, setCurrentSection] = useState<'disc' | 'psychological'>('disc');
+  const [currentSection, setCurrentSection] = useState<'disc' | 'psychological' | 'values' | 'intelligences'>('disc');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
 
   const discQuestions = questions.disc;
   const psychQuestions = questions.psychological_types;
-  const totalQuestions = discQuestions.length + psychQuestions.length;
+  const valueQuestions = questions.values;
+  const intelligenceQuestions = questions.multiple_intelligences;
+  const totalQuestions = discQuestions.length + psychQuestions.length + valueQuestions.length + intelligenceQuestions.length;
 
   const getCurrentQuestion = () => {
     if (currentSection === 'disc') {
       return discQuestions[currentQuestionIndex];
-    } else {
+    } else if (currentSection === 'psychological') {
       return psychQuestions[currentQuestionIndex];
+    } else if (currentSection === 'values') {
+      return valueQuestions[currentQuestionIndex];
+    } else {
+      return intelligenceQuestions[currentQuestionIndex];
     }
   };
 
@@ -108,6 +132,58 @@ export default function DiscTest() {
     };
   };
 
+  const calculateValueScores = (answers: Answer[]): ValueScores => {
+    const scores: ValueScores = {
+      Realização: 0,
+      Relacionamentos: 0,
+      Criatividade: 0,
+      Segurança: 0
+    };
+
+    answers
+      .filter(a => a.section === 'values')
+      .forEach(answer => {
+        const question = valueQuestions.find(q => q.id === answer.questionId);
+        if (!question) return;
+        
+        const option = question.opcoes.find(o => o.valor === answer.answer);
+        if (option) {
+          const valor = option.valor as keyof ValueScores;
+          scores[valor]++;
+        }
+      });
+
+    return scores;
+  };
+
+  const calculateIntelligenceScores = (answers: Answer[]): IntelligenceScores => {
+    const scores: IntelligenceScores = {
+      'Lógica-Matemática': 0,
+      'Linguística': 0,
+      'Espacial': 0,
+      'Corporal-Cinestésica': 0,
+      'Musical': 0,
+      'Interpessoal': 0,
+      'Intrapessoal': 0,
+      'Naturalista': 0
+    };
+
+    answers
+      .filter(a => a.section === 'intelligences')
+      .forEach(answer => {
+        const question = intelligenceQuestions.find(q => q.id === answer.questionId);
+        if (!question) return;
+        
+        const option = question.opcoes.find(o => o.inteligencia === answer.answer);
+        if (option) {
+          const intel = option.inteligencia as keyof IntelligenceScores;
+          scores[intel]++;
+        }
+      });
+
+    return scores;
+  };
+
   const handleAnswer = (answer: string) => {
     const newAnswer: Answer = {
       questionId: getCurrentQuestion().id,
@@ -117,14 +193,23 @@ export default function DiscTest() {
     const newAnswers = [...answers, newAnswer];
     setAnswers(newAnswers);
 
-    // Próxima pergunta
+    // Lógica de navegação entre seções
     if (currentSection === 'disc' && currentQuestionIndex < discQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else if (currentSection === 'disc' && currentQuestionIndex === discQuestions.length - 1) {
-      // Mudar para seção de Tipos Psicológicos
       setCurrentSection('psychological');
       setCurrentQuestionIndex(0);
     } else if (currentSection === 'psychological' && currentQuestionIndex < psychQuestions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    } else if (currentSection === 'psychological' && currentQuestionIndex === psychQuestions.length - 1) {
+      setCurrentSection('values');
+      setCurrentQuestionIndex(0);
+    } else if (currentSection === 'values' && currentQuestionIndex < valueQuestions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    } else if (currentSection === 'values' && currentQuestionIndex === valueQuestions.length - 1) {
+      setCurrentSection('intelligences');
+      setCurrentQuestionIndex(0);
+    } else if (currentSection === 'intelligences' && currentQuestionIndex < intelligenceQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       // Teste completo
@@ -136,12 +221,16 @@ export default function DiscTest() {
   const saveResults = (allAnswers: Answer[]) => {
     const discScores = calculateDiscScores(allAnswers);
     const psychTypes = calculatePsychologicalTypes(allAnswers);
+    const valueScores = calculateValueScores(allAnswers);
+    const intelligenceScores = calculateIntelligenceScores(allAnswers);
     
     const results = {
       formData,
       answers: allAnswers,
       scores: discScores,
       psychologicalTypes: psychTypes,
+      values: valueScores,
+      intelligences: intelligenceScores,
       timestamp: new Date().toISOString()
     };
     
@@ -152,8 +241,12 @@ export default function DiscTest() {
     let currentTotal = 0;
     if (currentSection === 'disc') {
       currentTotal = currentQuestionIndex + 1;
-    } else {
+    } else if (currentSection === 'psychological') {
       currentTotal = discQuestions.length + currentQuestionIndex + 1;
+    } else if (currentSection === 'values') {
+      currentTotal = discQuestions.length + psychQuestions.length + currentQuestionIndex + 1;
+    } else {
+      currentTotal = discQuestions.length + psychQuestions.length + valueQuestions.length + currentQuestionIndex + 1;
     }
     return Math.round((currentTotal / totalQuestions) * 100);
   };
@@ -223,8 +316,19 @@ export default function DiscTest() {
 
   // Teste
   if (step === 'test' && currentQuestion) {
-    const sectionLabel = currentSection === 'disc' ? '📊 Teoria DISC' : '🧠 Tipos Psicológicos';
-    const sectionColor = currentSection === 'disc' ? 'blue' : 'purple';
+    const sectionIcons: Record<string, string> = {
+      disc: '📊',
+      psychological: '🧠',
+      values: '💎',
+      intelligences: '🎨'
+    };
+    
+    const sectionLabels: Record<string, string> = {
+      disc: 'Teoria DISC',
+      psychological: 'Tipos Psicológicos',
+      values: 'Valores Pessoais',
+      intelligences: 'Inteligências Múltiplas'
+    };
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50 p-4">
@@ -233,7 +337,7 @@ export default function DiscTest() {
           <div className="mb-8">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-2xl font-bold text-blue-900">
-                {sectionLabel}
+                {sectionIcons[currentSection]} {sectionLabels[currentSection]}
               </h2>
               <span className="text-sm font-semibold text-gray-600">
                 Pergunta {answers.length + 1} de {totalQuestions}
@@ -251,27 +355,25 @@ export default function DiscTest() {
           </div>
 
           {/* Pergunta */}
-          <Card className="p-8 shadow-lg mb-6 border-l-4 border-l-blue-600">
+          <Card className="p-8 shadow-lg border-l-4 border-l-blue-600">
             <h3 className="text-xl font-semibold text-gray-800 mb-6">
               {currentQuestion.pergunta}
             </h3>
 
             {/* Opções */}
             <div className="space-y-3">
-              {currentQuestion.opcoes.map((opcao: any, index: number) => (
+              {currentQuestion.opcoes.map((opcao: any, idx: number) => (
                 <button
-                  key={index}
-                  onClick={() => handleAnswer(opcao.letra)}
-                  className="w-full p-4 text-left border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
+                  key={idx}
+                  onClick={() => handleAnswer(opcao.letra || opcao.valor || opcao.inteligencia)}
+                  className="w-full p-4 text-left border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 flex items-start gap-3"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                      {opcao.letra}
-                    </div>
-                    <span className="text-gray-700 group-hover:text-gray-900">
-                      {opcao.texto}
-                    </span>
-                  </div>
+                  <span className="text-2xl font-bold text-blue-600 min-w-fit">
+                    {opcao.letra || '•'}
+                  </span>
+                  <span className="text-gray-700 font-medium">
+                    {opcao.texto}
+                  </span>
                 </button>
               ))}
             </div>
@@ -285,16 +387,16 @@ export default function DiscTest() {
   if (step === 'completion') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md p-8 shadow-lg text-center border-l-4 border-l-green-600">
-          <div className="text-6xl mb-4">🎉</div>
-          <h1 className="text-3xl font-bold text-blue-900 mb-2">Parabéns!</h1>
+        <Card className="w-full max-w-md p-8 shadow-lg border-l-4 border-l-green-600 text-center">
+          <div className="text-5xl mb-4">🎉</div>
+          <h1 className="text-3xl font-bold text-green-900 mb-2">Parabéns!</h1>
           <p className="text-gray-600 mb-6">
             Seu teste foi concluído com sucesso. Estamos analisando seus resultados...
           </p>
           
           <Button
             onClick={() => navigate('/results')}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg"
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg"
           >
             Ver Resultado Completo
           </Button>
