@@ -9,6 +9,7 @@ import Home from './pages/Home';
 import TestForm from './pages/TestForm';
 import DiscTest from './pages/DiscTest';
 import DiscResults from './pages/DiscResults';
+import HistoryPanel from './pages/HistoryPanel';
 import Professions from './pages/Professions';
 import JobSearch from './pages/JobSearch';
 import AiCoaching from './pages/AiCoaching';
@@ -24,6 +25,7 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
     { label: translations[currentLang].nav.home, path: '/' },
     { label: translations[currentLang].nav.test, path: '/test' },
     { label: translations[currentLang].nav.results, path: '/results' },
+    { label: '📊 Histórico', path: '/history' },
     { label: translations[currentLang].nav.professions, path: '/professions' },
     { label: translations[currentLang].nav.jobs, path: '/jobs' },
     { label: translations[currentLang].nav.coaching, path: '/coaching' }
@@ -136,6 +138,7 @@ function Router({ currentLang }: { currentLang: Language }) {
       <Route path="/test-form" component={TestForm} />
       <Route path="/test" component={DiscTest} />
       <Route path="/results" component={DiscResults} />
+      <Route path="/history" component={HistoryPanel} />
       <Route path="/professions" component={Professions} />
       <Route path="/jobs" component={JobSearch} />
       <Route path="/coaching" component={AiCoaching} />
