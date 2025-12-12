@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Building2, MapPin, Briefcase, ExternalLink, DollarSign, Zap, Globe } from 'lucide-react';
+import { Building2, MapPin, Briefcase, ExternalLink, DollarSign, Globe, Loader } from 'lucide-react';
 import JobComments from '@/components/JobComments';
-import { getAllJobs, searchJobs, getCountries, getCurrencies, getExperienceLevels, AggregatedJob } from '@/lib/jobAggregator';
+import { getAllJobs, getCountries, getCurrencies, getExperienceLevels, AggregatedJob } from '@/lib/jobAggregator';
 
 export default function JobSearch() {
   const [searchInput, setSearchInput] = useState('');
@@ -106,8 +106,9 @@ export default function JobSearch() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-4 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin text-4xl mb-4">🌍</div>
+          <Loader size={48} className="animate-spin text-teal-600 mx-auto mb-4" />
           <p className="text-xl text-teal-900 font-semibold">Carregando vagas do mundo...</p>
+          <p className="text-sm text-gray-600 mt-2">Conectando com múltiplas fontes de vagas</p>
         </div>
       </div>
     );
