@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Building2, MapPin, Briefcase, ExternalLink, DollarSign } from 'lucide-react';
+import JobComments from '@/components/JobComments';
 
 interface Job {
   id: number;
@@ -390,6 +391,9 @@ export default function JobSearch() {
                     <ExternalLink size={16} />
                     Candidatar em {job.source}
                   </a>
+
+                  {/* Seção de Comentários */}
+                  <JobComments jobId={job.id} jobTitle={job.title} />
                 </Card>
               ))
             ) : (
