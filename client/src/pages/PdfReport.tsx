@@ -207,22 +207,22 @@ export default function PdfReport() {
             <h2 className="text-3xl font-bold text-teal-900 mb-6">Análise por Dimensão</h2>
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
-                <p className="text-sm font-semibold text-blue-900 mb-2">Natural (10 perguntas)</p>
+                <p className="text-sm font-semibold text-blue-900 mb-2">Natural (24 perguntas)</p>
                 <p className="text-3xl font-bold text-blue-700">{blockScores?.natural || 0}</p>
                 <p className="text-xs text-blue-600 mt-2">Como você é naturalmente</p>
               </div>
               <div className="p-4 bg-green-50 rounded-lg border-2 border-green-200">
-                <p className="text-sm font-semibold text-green-900 mb-2">Adaptado (10 perguntas)</p>
+                <p className="text-sm font-semibold text-green-900 mb-2">Adaptado (24 perguntas)</p>
                 <p className="text-3xl font-bold text-green-700">{blockScores?.adapted || 0}</p>
                 <p className="text-xs text-green-600 mt-2">Como você age no trabalho</p>
               </div>
               <div className="p-4 bg-purple-50 rounded-lg border-2 border-purple-200">
-                <p className="text-sm font-semibold text-purple-900 mb-2">Valores (10 perguntas)</p>
+                <p className="text-sm font-semibold text-purple-900 mb-2">Valores (18 perguntas)</p>
                 <p className="text-3xl font-bold text-purple-700">{blockScores?.values || 0}</p>
                 <p className="text-xs text-purple-600 mt-2">O que importa para você</p>
               </div>
               <div className="p-4 bg-orange-50 rounded-lg border-2 border-orange-200">
-                <p className="text-sm font-semibold text-orange-900 mb-2">Psicológico (10 perguntas)</p>
+                <p className="text-sm font-semibold text-orange-900 mb-2">Psicológico (16 perguntas)</p>
                 <p className="text-3xl font-bold text-orange-700">{blockScores?.psychological || 0}</p>
                 <p className="text-xs text-orange-600 mt-2">Como você pensa</p>
               </div>

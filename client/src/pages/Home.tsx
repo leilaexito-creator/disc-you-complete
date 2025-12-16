@@ -11,7 +11,7 @@ export default function Home() {
     {
       icon: '📋',
       title: 'Teste DISC',
-      description: '40 perguntas para descobrir seu perfil comportamental',
+      description: '24 perguntas para descobrir seu perfil comportamental',
       buttonText: 'Começar',
       onClick: () => navigate('/test'),
     },
@@ -69,7 +69,7 @@ export default function Home() {
         <h2 className="text-2xl font-bold mb-8">Por que escolher DISC+ YOU?</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="text-center">
-            <div className="text-4xl font-bold mb-2">40</div>
+            <div className="text-4xl font-bold mb-2">82</div>
             <p className="text-blue-100">Perguntas DISC</p>
           </div>
           <div className="text-center">
@@ -162,7 +162,7 @@ export default function Home() {
         <h2 className="text-3xl font-bold text-gray-900 mb-8">Como Funciona</h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           {[
-            { number: 1, title: 'Faça o Teste', desc: '40 perguntas' },
+            { number: 1, title: 'Faça o Teste', desc: '82 perguntas' },
             { number: 2, title: 'Receba Análise', desc: 'Perfil completo' },
             { number: 3, title: 'Explore Profissões', desc: 'Top 5' },
             { number: 4, title: 'Busque Vagas', desc: '1000+ opções' },

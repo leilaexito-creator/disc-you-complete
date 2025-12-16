@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
 import DiscRadarChart from '@/components/DiscRadarChart';
-import { generatePDF } from '@/components/PDFGenerator';
 
 interface ResultsData {
   formData: { name: string; email: string; age: string };
@@ -16,8 +15,6 @@ export default function DiscResults() {
   const [location, navigate] = useLocation();
   const [results, setResults] = useState<ResultsData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pdfGenerated, setPdfGenerated] = useState(false);
-  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('discTestResults');
@@ -712,41 +709,6 @@ export default function DiscResults() {
             <div className="max-w-4xl mx-auto">
               <h1 className="text-4xl font-bold mb-8">🎯 Seu Plano de Ação</h1>
               
-              {!pdfGenerated && (
-                <div className="bg-white bg-opacity-20 rounded-xl p-8 backdrop-blur mb-8 border-2 border-white border-opacity-30">
-                  <h3 className="text-2xl font-bold mb-4">📥 Baixar Seu Relatório Completo</h3>
-                  <p className="text-lg opacity-90 mb-6">
-                    Clique no botão abaixo para baixar seu relatório DISC+ YOU completo em PDF (10 páginas).
-                  </p>
-                  <Button
-                    onClick={async () => {
-                      setIsGeneratingPDF(true);
-                      try {
-                        await generatePDF(results);
-                        setPdfGenerated(true);
-                      } catch (error) {
-                        console.error('Erro ao gerar PDF:', error);
-                      } finally {
-                        setIsGeneratingPDF(false);
-                      }
-                    }}
-                    disabled={isGeneratingPDF}
-                    className="w-full bg-white text-blue-600 hover:bg-gray-100 font-bold py-3 rounded-lg text-lg"
-                  >
-                    {isGeneratingPDF ? '⏳ Gerando PDF...' : '📥 Baixar Relatório em PDF'}
-                  </Button>
-                </div>
-              )}
-              
-              {pdfGenerated && (
-                <div className="bg-green-400 bg-opacity-20 rounded-xl p-8 backdrop-blur mb-8 border-2 border-green-300">
-                  <h3 className="text-2xl font-bold mb-2">✅ PDF Baixado com Sucesso!</h3>
-                  <p className="text-lg opacity-90">
-                    Seu relatório foi salvo. Agora você pode explorar as outras abas!
-                  </p>
-                </div>
-              )}
-              
               <div className="space-y-6 mb-8">
                 <div className="bg-white bg-opacity-10 rounded-xl p-8 backdrop-blur">
                   <h3 className="text-2xl font-bold mb-6">📋 Próximos Passos</h3>
@@ -853,15 +815,10 @@ export default function DiscResults() {
           
           <Button
             onClick={() => setCurrentPage(Math.min(10, currentPage + 1))}
-            disabled={currentPage === 10 || (currentPage === 10 && !pdfGenerated)}
-            className={`${
-              currentPage === 10 && !pdfGenerated
-                ? 'bg-gray-400 cursor-not-allowed text-white'
-                : 'bg-blue-600 hover:bg-blue-700 text-white'
-            }`}
-            title={currentPage === 10 && !pdfGenerated ? 'Baixe o PDF primeiro para continuar' : ''}
+            disabled={currentPage === 10}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
           >
-            {currentPage === 10 && !pdfGenerated ? '🔒 Baixe o PDF' : 'Próxima →'}
+            Próxima →
           </Button>
         </div>
       </div>

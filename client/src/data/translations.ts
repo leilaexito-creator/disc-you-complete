@@ -17,7 +17,7 @@ export const translations = {
       subtitle: 'Descubra seu perfil e encontre sua carreira ideal',
       cta: 'Começar Teste',
       features: {
-        test: '40 Perguntas DISC',
+        test: '82 Perguntas DISC',
         professions: 'Profissões Recomendadas',
         jobs: '1000+ Vagas Globais',
         coaching: 'Mentoria com IA'
@@ -106,7 +106,7 @@ export const translations = {
       subtitle: 'Discover your profile and find your ideal career',
       cta: 'Start Test',
       features: {
-        test: '40 DISC Questions',
+        test: '82 DISC Questions',
         professions: 'Recommended Professions',
         jobs: '1000+ Global Jobs',
         coaching: 'AI Mentoring'
@@ -194,7 +194,7 @@ export const translations = {
       subtitle: 'Descubre tu perfil y encuentra tu carrera ideal',
       cta: 'Comenzar Prueba',
       features: {
-        test: '40 Preguntas DISC',
+        test: '82 Preguntas DISC',
         professions: 'Profesiones Recomendadas',
         jobs: '1000+ Empleos Globales',
         coaching: 'Mentoría IA'
@@ -217,7 +217,7 @@ export const translations = {
       subtitle: 'Découvrez votre profil et trouvez votre carrière idéale',
       cta: 'Commencer le Test',
       features: {
-        test: '40 Questions DISC',
+        test: '82 Questions DISC',
         professions: 'Professions Recommandées',
         jobs: '1000+ Emplois Mondiaux',
         coaching: 'Mentorat IA'
@@ -240,7 +240,7 @@ export const translations = {
       subtitle: 'Entdecken Sie Ihr Profil und finden Sie Ihre ideale Karriere',
       cta: 'Test Starten',
       features: {
-        test: '40 DISC-Fragen',
+        test: '82 DISC-Fragen',
         professions: 'Empfohlene Berufe',
         jobs: '1000+ Globale Jobs',
         coaching: 'KI-Mentoring'
@@ -263,7 +263,7 @@ export const translations = {
       subtitle: 'Scopri il tuo profilo e trova la tua carriera ideale',
       cta: 'Inizia il Test',
       features: {
-        test: '40 Domande DISC',
+        test: '82 Domande DISC',
         professions: 'Professioni Consigliate',
         jobs: '1000+ Lavori Globali',
         coaching: 'Mentoring IA'
@@ -286,7 +286,7 @@ export const translations = {
       subtitle: 'あなたのプロフィールを発見し、理想的なキャリアを見つけてください',
       cta: 'テストを開始',
       features: {
-        test: '40個のDISC質問',
+        test: '82個のDISC質問',
         professions: '推奨職業',
         jobs: '1000+グローバル求人',
         coaching: 'AIメンタリング'
@@ -309,7 +309,7 @@ export const translations = {
       subtitle: '发现您的个人资料并找到理想的职业',
       cta: '开始测试',
       features: {
-        test: '40个DISC问题',
+        test: '82个DISC问题',
         professions: '推荐职业',
         jobs: '1000+全球工作',
         coaching: 'AI指导'

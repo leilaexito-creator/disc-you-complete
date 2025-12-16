@@ -1,90 +1,95 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Building2, MapPin, Briefcase, ExternalLink, DollarSign, Zap, Globe } from 'lucide-react';
-import JobComments from '@/components/JobComments';
-import { getAllJobs, searchJobs, getCountries, getCurrencies, getExperienceLevels, AggregatedJob } from '@/lib/jobAggregator';
+import { Building2, MapPin, Briefcase, ExternalLink } from 'lucide-react';
+
+interface Job {
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  url: string;
+  source: string;
+  type: string;
+  salary: string;
+  posted_at: string;
+}
 
 export default function JobSearch() {
   const [searchInput, setSearchInput] = useState('');
   const [selectedDISC, setSelectedDISC] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedType, setSelectedType] = useState('');
-  const [selectedLevel, setSelectedLevel] = useState('');
-  const [selectedCurrency, setSelectedCurrency] = useState('');
-  const [jobs, setJobs] = useState<AggregatedJob[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [countries, setCountries] = useState<{ code: string; name: string }[]>([]);
-  const [currencies, setCurrencies] = useState<string[]>([]);
-  const [levels, setLevels] = useState<string[]>([]);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [countries, setCountries] = useState<Record<string, string>>({});
+  const [discKeywords, setDiscKeywords] = useState<Record<string, string[]>>({});
 
-  // Carregar dados iniciais
+  const API_URL = 'https://5001-il508maaffahf5aexz4fl-cc910a7d.manusvm.computer';
+
+  // Carregar países e palavras-chave DISC
   useEffect(() => {
-    const loadInitialData = async () => {
+    const loadData = async () => {
       try {
-        const [allJobs, countriesData, currenciesData, levelsData] = await Promise.all([
-          getAllJobs(),
-          getCountries(),
-          getCurrencies(),
-          getExperienceLevels()
+        const [countriesRes, discRes] = await Promise.all([
+          fetch(`${API_URL}/api/jobs/countries`),
+          fetch(`${API_URL}/api/jobs/disc-keywords`)
         ]);
 
-        setJobs(allJobs);
-        setCountries(countriesData);
-        setCurrencies(currenciesData);
-        setLevels(levelsData);
+        if (countriesRes.ok) {
+          const data = await countriesRes.json();
+          setCountries(data.countries || {});
+        }
+
+        if (discRes.ok) {
+          const data = await discRes.json();
+          setDiscKeywords(data.disc_keywords || {});
+        }
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
-      } finally {
-        setLoading(false);
       }
     };
 
-    loadInitialData();
+    loadData();
   }, []);
 
-  // Filtrar vagas baseado nos critérios
-  const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
-      // Filtro por país
-      if (selectedCountry && job.countryCode !== selectedCountry) {
-        return false;
-      }
+  // Buscar vagas
+  const handleSearch = async () => {
+    if (!searchInput.trim() && !selectedDISC) {
+      alert('Digite uma profissão ou selecione um perfil DISC');
+      return;
+    }
 
-      // Filtro por tipo
-      if (selectedType && job.type !== selectedType) {
-        return false;
-      }
+    setLoading(true);
 
-      // Filtro por DISC
-      if (selectedDISC && job.discProfile !== selectedDISC) {
-        return false;
-      }
+    try {
+      const response = await fetch(`${API_URL}/api/jobs/search`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          keywords: searchInput || (selectedDISC ? discKeywords[selectedDISC]?.join(' ') : ''),
+          disc_type: selectedDISC,
+          country: selectedCountry,
+          job_type: selectedType,
+        })
+      });
 
-      // Filtro por nível
-      if (selectedLevel && job.level !== selectedLevel) {
-        return false;
-      }
+      const data = await response.json();
 
-      // Filtro por moeda
-      if (selectedCurrency && job.currency !== selectedCurrency) {
-        return false;
+      if (data.sucesso) {
+        setJobs(data.vagas || []);
+      } else {
+        alert('Erro ao buscar vagas: ' + (data.erro || 'Desconhecido'));
       }
-
-      // Filtro por busca de texto
-      if (searchInput.trim()) {
-        const searchLower = searchInput.toLowerCase();
-        return (
-          job.title.toLowerCase().includes(searchLower) ||
-          job.company.toLowerCase().includes(searchLower) ||
-          job.description.toLowerCase().includes(searchLower) ||
-          job.skills.some(s => s.toLowerCase().includes(searchLower))
-        );
-      }
-
-      return true;
-    });
-  }, [searchInput, selectedDISC, selectedCountry, selectedType, selectedLevel, selectedCurrency, jobs]);
+    } catch (error) {
+      console.error('Erro:', error);
+      alert('Erro ao conectar ao servidor de vagas');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleDiscSearch = (disc: string) => {
     setSelectedDISC(selectedDISC === disc ? '' : disc);
@@ -93,37 +98,23 @@ export default function JobSearch() {
   // Cores para cada fonte
   const getSourceColor = (source: string) => {
     const colors: Record<string, string> = {
-      'LinkedIn': 'bg-blue-100 text-blue-800',
-      'Indeed': 'bg-orange-100 text-orange-800',
-      'GitHub Jobs': 'bg-gray-100 text-gray-800',
+      'Arbeitnow': 'bg-blue-100 text-blue-800',
       'RemoteOK': 'bg-green-100 text-green-800',
+      'GitHub Jobs': 'bg-gray-100 text-gray-800',
       'JustJoinIt': 'bg-purple-100 text-purple-800',
+      'LinkedIn': 'bg-indigo-100 text-indigo-800',
+      'Indeed': 'bg-orange-100 text-orange-800',
     };
     return colors[source] || 'bg-gray-100 text-gray-800';
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-4 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin text-4xl mb-4">🌍</div>
-          <p className="text-xl text-teal-900 font-semibold">Carregando vagas do mundo...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 p-4">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 mb-2">
-            <Globe size={32} className="text-teal-900" />
-            <h1 className="text-4xl font-bold text-teal-900">🌍 Buscar Vagas Globais</h1>
-          </div>
-          <p className="text-gray-600">Encontre oportunidades de emprego em {countries.length} países ao redor do mundo</p>
-          <p className="text-sm text-teal-700 font-semibold mt-2">📊 Total de {jobs.length} vagas disponíveis</p>
+          <h1 className="text-4xl font-bold text-teal-900 mb-2">🔍 Buscar Vagas</h1>
+          <p className="text-gray-600">Encontre oportunidades de emprego no mundo inteiro</p>
         </div>
 
         {/* Filtros */}
@@ -132,26 +123,34 @@ export default function JobSearch() {
             {/* Busca por profissão */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                🔎 Buscar por Profissão, Empresa ou Skill
+                Buscar por Profissão
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Ex: Developer, Python, React, Manager..."
+                  placeholder="Ex: Python Developer, Product Manager..."
                   className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                 />
+                <Button
+                  onClick={handleSearch}
+                  disabled={loading}
+                  className="bg-teal-600 hover:bg-teal-700 text-white"
+                >
+                  🔍 Buscar
+                </Button>
               </div>
             </div>
 
             {/* Seleção DISC */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                📊 Ou selecione seu perfil DISC
+                Ou selecione seu perfil DISC
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {['D', 'I', 'S', 'C'].map((disc) => (
+              <div className="grid grid-cols-4 gap-2">
+                {Object.keys(discKeywords).map((disc) => (
                   <Button
                     key={disc}
                     onClick={() => handleDiscSearch(disc)}
@@ -161,32 +160,27 @@ export default function JobSearch() {
                         : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                     }`}
                   >
-                    {disc === 'D' && '🦁 Dominância'}
-                    {disc === 'I' && '🦜 Influência'}
-                    {disc === 'S' && '🐢 Estabilidade'}
-                    {disc === 'C' && '🦅 Conformidade'}
+                    {disc}
                   </Button>
                 ))}
               </div>
             </div>
 
-            {/* Filtros adicionais - Linha 1 */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {/* Filtros adicionais */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* País */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  🌍 País
+                  País
                 </label>
                 <select
                   value={selectedCountry}
                   onChange={(e) => setSelectedCountry(e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 >
-                  <option value="">Todos os países</option>
-                  {countries.map((country) => (
-                    <option key={country.code} value={country.code}>
-                      {country.name}
-                    </option>
+                  <option value="">Todos</option>
+                  {Object.entries(countries).map(([code, name]) => (
+                    <option key={code} value={code}>{name}</option>
                   ))}
                 </select>
               </div>
@@ -194,7 +188,7 @@ export default function JobSearch() {
               {/* Tipo */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  💼 Tipo de Trabalho
+                  Tipo
                 </label>
                 <select
                   value={selectedType}
@@ -202,143 +196,76 @@ export default function JobSearch() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 >
                   <option value="">Todos</option>
-                  <option value="Remoto">🏠 Remoto</option>
-                  <option value="Presencial">🏢 Presencial</option>
-                  <option value="Híbrido">🔄 Híbrido</option>
+                  <option value="Remoto">Remoto</option>
+                  <option value="Presencial">Presencial</option>
                 </select>
               </div>
 
-              {/* Nível */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  📈 Nível de Experiência
-                </label>
-                <select
-                  value={selectedLevel}
-                  onChange={(e) => setSelectedLevel(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              {/* Botão de busca com filtros */}
+              <div className="flex items-end">
+                <Button
+                  onClick={handleSearch}
+                  disabled={loading}
+                  className="w-full bg-teal-600 hover:bg-teal-700 text-white"
                 >
-                  <option value="">Todos</option>
-                  {levels.map((level) => (
-                    <option key={level} value={level}>
-                      {level}
-                    </option>
-                  ))}
-                </select>
+                  {loading ? '⏳ Aplicando...' : '🔍 Aplicar Filtros'}
+                </Button>
               </div>
-
-              {/* Moeda */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  💰 Moeda
-                </label>
-                <select
-                  value={selectedCurrency}
-                  onChange={(e) => setSelectedCurrency(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  <option value="">Todas</option>
-                  {currencies.map((currency) => (
-                    <option key={currency} value={currency}>
-                      {currency}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Info */}
-            <div className="p-3 bg-teal-50 rounded-lg border border-teal-200">
-              <p className="text-sm text-teal-900 font-semibold">
-                ✨ {filteredJobs.length} vaga{filteredJobs.length !== 1 ? 's' : ''} encontrada{filteredJobs.length !== 1 ? 's' : ''} em {countries.length} países
-              </p>
             </div>
           </div>
         </Card>
 
         {/* Resultados */}
         <div>
-          <div className="grid gap-4">
-            {filteredJobs.length > 0 ? (
-              filteredJobs.map((job) => (
-                <Card key={job.id} className="p-6 bg-white shadow-md hover:shadow-lg transition-shadow">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <h3 className="text-xl font-bold text-gray-900">{job.title}</h3>
-                        <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded-full text-xs font-bold">
-                          {job.discProfile}
-                        </span>
-                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-                          {job.level}
-                        </span>
-                      </div>
-                      <div className="flex gap-4 text-sm text-gray-600 mb-3 flex-wrap">
-                        <div className="flex items-center gap-1">
-                          <Building2 size={16} />
-                          {job.company}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <MapPin size={16} />
-                          {job.location}, {job.country}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Briefcase size={16} />
-                          {job.type}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <DollarSign size={16} />
-                          {job.salary}
-                        </div>
-                      </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">
+            {jobs.length > 0 ? `${jobs.length} Vagas Encontradas` : 'Nenhuma vaga encontrada'}
+          </h2>
 
-                      {/* Skills */}
-                      <div className="flex gap-2 flex-wrap mb-3">
-                        {job.skills.slice(0, 3).map((skill) => (
-                          <span key={skill} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">
-                            {skill}
-                          </span>
-                        ))}
-                        {job.skills.length > 3 && (
-                          <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold">
-                            +{job.skills.length - 3} mais
-                          </span>
-                        )}
+          <div className="grid gap-4">
+            {jobs.map((job, index) => (
+              <Card key={index} className="p-6 bg-white shadow-md hover:shadow-lg transition-shadow">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{job.title}</h3>
+                    <div className="flex gap-4 text-sm text-gray-600 mb-3 flex-wrap">
+                      <div className="flex items-center gap-1">
+                        <Building2 size={16} />
+                        {job.company}
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getSourceColor(job.source)}`}>
-                        {job.source}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <MapPin size={16} />
+                        {job.location}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Briefcase size={16} />
+                        {job.type}
+                      </div>
                     </div>
                   </div>
+                  <div className="text-right">
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getSourceColor(job.source)}`}>
+                      {job.source}
+                    </span>
+                  </div>
+                </div>
 
-                  {/* Descrição */}
-                  <p className="text-gray-700 mb-4">
-                    {job.description}
-                  </p>
+                {/* Descrição */}
+                <p className="text-gray-700 mb-4 line-clamp-2">
+                  {job.description.replace(/<[^>]*>/g, '').substring(0, 200)}...
+                </p>
 
-                  {/* Link para candidatar */}
-                  <a
-                    href={job.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
-                  >
-                    <ExternalLink size={16} />
-                    Candidatar em {job.source}
-                  </a>
-
-                  {/* Seção de Comentários */}
-                  <JobComments jobId={parseInt(job.id.split('_')[2])} jobTitle={job.title} />
-                </Card>
-              ))
-            ) : (
-              <Card className="p-8 bg-white shadow-md text-center">
-                <p className="text-xl text-gray-600 mb-2">😕 Nenhuma vaga encontrada</p>
-                <p className="text-gray-500">Tente ajustar seus filtros de busca</p>
+                {/* Link para candidatar */}
+                <a
+                  href={job.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
+                >
+                  <ExternalLink size={16} />
+                  Candidatar em {job.source}
+                </a>
               </Card>
-            )}
+            ))}
           </div>
         </div>
       </div>

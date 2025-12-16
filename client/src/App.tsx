@@ -1,25 +1,19 @@
 import { useState } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Route, Switch, useLocation } from 'wouter';
+import { Route, Switch } from 'wouter';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TestProvider } from './contexts/TestContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Home from './pages/Home';
 import TestForm from './pages/TestForm';
 import DiscTest from './pages/DiscTest';
 import DiscResults from './pages/DiscResults';
-import HistoryPanel from './pages/HistoryPanel';
 import Professions from './pages/Professions';
 import JobSearch from './pages/JobSearch';
 import AiCoaching from './pages/AiCoaching';
 import PdfReport from './pages/PdfReport';
 import ReportGenerator from './pages/ReportGenerator';
-import SignUp from './pages/SignUp';
-import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
 import NotFound from './pages/NotFound';
 import { Language, translations } from './data/translations';
 
@@ -30,7 +24,6 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
     { label: translations[currentLang].nav.home, path: '/' },
     { label: translations[currentLang].nav.test, path: '/test' },
     { label: translations[currentLang].nav.results, path: '/results' },
-    { label: '📊 Histórico', path: '/history' },
     { label: translations[currentLang].nav.professions, path: '/professions' },
     { label: translations[currentLang].nav.jobs, path: '/jobs' },
     { label: translations[currentLang].nav.coaching, path: '/coaching' }
@@ -86,7 +79,9 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
               <option value="zh">🇨🇳 ZH</option>
             </select>
 
-            <AuthButtons currentLang={currentLang} />
+              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+              {translations[currentLang].nav.login}
+            </button>
 
             {/* Mobile Menu Toggle */}
             <button
@@ -134,45 +129,6 @@ function Layout({ children, currentLang, onLanguageChange }: { children: React.R
   );
 }
 
-function AuthButtons({ currentLang }: { currentLang: Language }) {
-  const { user, logout } = useAuth();
-  const [, navigate] = useLocation();
-
-  if (user) {
-    return (
-      <div className="flex items-center gap-3">
-        <span className="text-gray-700 font-semibold">👤 {user.name}</span>
-        <button
-          onClick={() => {
-            logout();
-            navigate('/');
-          }}
-          className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors"
-        >
-          Sair
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        onClick={() => navigate('/signup')}
-        className="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors"
-      >
-        Cadastro
-      </button>
-      <button
-        onClick={() => navigate('/login')}
-        className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-      >
-        {translations[currentLang].nav.login}
-      </button>
-    </div>
-  );
-}
-
 function Router({ currentLang }: { currentLang: Language }) {
   return (
     <Switch>
@@ -180,16 +136,11 @@ function Router({ currentLang }: { currentLang: Language }) {
       <Route path="/test-form" component={TestForm} />
       <Route path="/test" component={DiscTest} />
       <Route path="/results" component={DiscResults} />
-      <Route path="/history" component={HistoryPanel} />
       <Route path="/professions" component={Professions} />
       <Route path="/jobs" component={JobSearch} />
       <Route path="/coaching" component={AiCoaching} />
       <Route path="/report" component={PdfReport} />
       <Route path="/report-generator" component={ReportGenerator} />
-      <Route path="/signup" component={SignUp} />
-      <Route path="/login" component={Login} />
-      <Route path="/forgot-password" component={ForgotPassword} />
-      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -202,18 +153,16 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <ThemeProvider defaultTheme="light">
-          <TestProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Layout currentLang={currentLang} onLanguageChange={setCurrentLang}>
-                <Router currentLang={currentLang} />
-              </Layout>
-            </TooltipProvider>
-          </TestProvider>
-        </ThemeProvider>
-      </AuthProvider>
+      <ThemeProvider defaultTheme="light">
+        <TestProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Layout currentLang={currentLang} onLanguageChange={setCurrentLang}>
+              <Router currentLang={currentLang} />
+            </Layout>
+          </TooltipProvider>
+        </TestProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }
