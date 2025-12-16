@@ -51,8 +51,8 @@ export const testimonials: Testimonial[] = [
     profession: 'Empresário',
     avatar: '👨‍🔬',
     rating: 5,
-    testimonial: 'Ferramenta essencial para autoconhecimento. Os 82 testes cobrem bem todos os aspectos do perfil comportamental.',
-    discProfile: 'D'
+    testimonial: 'Ferramenta essencial para autoconhecimento. Os 40 testes cobrem bem todos os aspectos do perfil comportamental.',
+    discProfile: 'D',
   },
   {
     id: 6,
