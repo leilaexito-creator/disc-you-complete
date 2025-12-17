@@ -41,10 +41,6 @@ export default defineConfig({
       deny: ["**/.*"],
     },
     proxy: {
-      '/api/generate-pdf': {
-        target: 'http://localhost:5002/api',
-        changeOrigin: true,
-      },
       '/api/jobs': {
         target: 'http://localhost:5001',
         changeOrigin: true,
