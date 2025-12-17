@@ -1,0 +1,400 @@
+{
+  "disc": [
+    {
+      "id": 1,
+      "pergunta": "Quando enfrento um desafio, eu prefiro:",
+      "opcoes": [
+        { "letra": "D", "texto": "Atacar o problema de frente e encontrar soluções rápidas" },
+        { "letra": "I", "texto": "Conversar com outras pessoas para gerar ideias criativas" },
+        { "letra": "S", "texto": "Analisar cuidadosamente antes de tomar qualquer decisão" },
+        { "letra": "C", "texto": "Seguir um processo estruturado e bem definido" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "No trabalho, meus colegas me descrevem como alguém que é:",
+      "opcoes": [
+        { "letra": "D", "texto": "Direto, decidido e focado em resultados" },
+        { "letra": "I", "texto": "Entusiasmado, comunicativo e motivador" },
+        { "letra": "S", "texto": "Confiável, paciente e apoiador" },
+        { "letra": "C", "texto": "Preciso, detalhista e exigente com qualidade" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Quando preciso tomar uma decisão importante, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Decido rapidamente baseado em meu instinto" },
+        { "letra": "I", "texto": "Consulto outras pessoas para ouvir suas perspectivas" },
+        { "letra": "S", "texto": "Tomo tempo para refletir e considerar todas as opções" },
+        { "letra": "C", "texto": "Reúno dados e sigo um processo lógico" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Em um ambiente de trabalho, eu me sinto mais motivado quando:",
+      "opcoes": [
+        { "letra": "D", "texto": "Tenho autonomia e posso liderar projetos importantes" },
+        { "letra": "I", "texto": "Posso trabalhar com pessoas e criar conexões significativas" },
+        { "letra": "S", "texto": "Tenho estabilidade e um ambiente previsível" },
+        { "letra": "C", "texto": "Posso fazer um trabalho de qualidade e bem fundamentado" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Quando as coisas não saem como planejado, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Adapto rapidamente e busco uma nova estratégia" },
+        { "letra": "I", "texto": "Vejo como uma oportunidade de aprender algo novo" },
+        { "letra": "S", "texto": "Fico um pouco desconfortável, mas sigo em frente" },
+        { "letra": "C", "texto": "Analiso o que deu errado para evitar no futuro" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Meu estilo de comunicação é geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Direto, objetivo e focado em resultados" },
+        { "letra": "I", "texto": "Amigável, entusiasmado e focado em pessoas" },
+        { "letra": "S", "texto": "Calmo, ouvinte e apoiador" },
+        { "letra": "C", "texto": "Preciso, bem pensado e baseado em fatos" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Em um conflito, eu geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Defendo meu ponto de vista com convicção" },
+        { "letra": "I", "texto": "Busco encontrar um ponto em comum e manter a harmonia" },
+        { "letra": "S", "texto": "Evito confronto e prefiro ceder para manter a paz" },
+        { "letra": "C", "texto": "Analiso os fatos e busco a solução mais lógica" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "Quando trabalho em equipe, meu papel é geralmente:",
+      "opcoes": [
+        { "letra": "D", "texto": "Liderar e direcionar o grupo para atingir objetivos" },
+        { "letra": "I", "texto": "Motivar e inspirar os membros da equipe" },
+        { "letra": "S", "texto": "Apoiar e garantir que todos se sintam incluídos" },
+        { "letra": "C", "texto": "Garantir que tudo seja feito corretamente e com qualidade" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Meu maior medo profissional é:",
+      "opcoes": [
+        { "letra": "D", "texto": "Perder o controle ou não atingir meus objetivos" },
+        { "letra": "I", "texto": "Ser rejeitado ou não ser aceito pelos outros" },
+        { "letra": "S", "texto": "Perder segurança ou estabilidade" },
+        { "letra": "C", "texto": "Cometer um erro ou fazer algo incorretamente" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Quando recebo feedback, eu:",
+      "opcoes": [
+        { "letra": "D", "texto": "Quer saber como melhorar para vencer a próxima vez" },
+        { "letra": "I", "texto": "Aprecio o reconhecimento e o encorajamento" },
+        { "letra": "S", "texto": "Fico um pouco inseguro, mas reconheço a importância" },
+        { "letra": "C", "texto": "Analiso detalhadamente para entender exatamente o que melhorar" }
+      ]
+    }
+  ],
+  "psychological_types": [
+    {
+      "id": 1,
+      "pergunta": "Em uma festa ou evento social, eu:",
+      "opcoes": [
+        { "letra": "E", "texto": "Circulo pela sala, conheco pessoas novas e me divirto" },
+        { "letra": "I", "texto": "Fico com um pequeno grupo de pessoas que conheço bem" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 2,
+      "pergunta": "Quando aprendo algo novo, eu prefiro:",
+      "opcoes": [
+        { "letra": "S", "texto": "Entender os detalhes práticos e como usar imediatamente" },
+        { "letra": "N", "texto": "Ver o quadro geral e as possibilidades futuras" }
+      ],
+      "dimensao": "S/N"
+    },
+    {
+      "id": 3,
+      "pergunta": "Quando preciso tomar uma decisão importante, eu confio mais em:",
+      "opcoes": [
+        { "letra": "T", "texto": "Lógica e análise objetiva dos fatos" },
+        { "letra": "F", "texto": "Meus valores pessoais e como isso afeta as pessoas" }
+      ],
+      "dimensao": "T/F"
+    },
+    {
+      "id": 4,
+      "pergunta": "Meu estilo de vida é mais:",
+      "opcoes": [
+        { "letra": "J", "texto": "Organizado, planejado e com rotinas bem definidas" },
+        { "letra": "P", "texto": "Flexível, espontâneo e aberto a mudanças" }
+      ],
+      "dimensao": "J/P"
+    },
+    {
+      "id": 5,
+      "pergunta": "Eu me sinto mais energizado quando:",
+      "opcoes": [
+        { "letra": "E", "texto": "Estou ao redor de outras pessoas e em ambientes movimentados" },
+        { "letra": "I", "texto": "Estou em tempo sozinho para reflexão e recarga" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 6,
+      "pergunta": "Quando enfrento um problema, eu:",
+      "opcoes": [
+        { "letra": "S", "texto": "Foco no que está acontecendo agora e nos fatos concretos" },
+        { "letra": "N", "texto": "Vejo padrões e possibilidades de como isso poderia evoluir" }
+      ],
+      "dimensao": "S/N"
+    },
+    {
+      "id": 7,
+      "pergunta": "O que é mais importante para mim é:",
+      "opcoes": [
+        { "letra": "T", "texto": "Ser justo, consistente e seguir princípios lógicos" },
+        { "letra": "F", "texto": "Ser compassivo, compreensivo e considerar o bem-estar das pessoas" }
+      ],
+      "dimensao": "T/F"
+    },
+    {
+      "id": 8,
+      "pergunta": "Meu ambiente de trabalho ideal é:",
+      "opcoes": [
+        { "letra": "J", "texto": "Bem estruturado com metas claras e prazos definidos" },
+        { "letra": "P", "texto": "Flexível com espaço para criatividade e adaptação" }
+      ],
+      "dimensao": "J/P"
+    },
+    {
+      "id": 9,
+      "pergunta": "Quando estou em um grupo, eu geralmente:",
+      "opcoes": [
+        { "letra": "E", "texto": "Falo bastante e compartilho meus pensamentos livremente" },
+        { "letra": "I", "texto": "Ouço mais do que falo e observo antes de participar" }
+      ],
+      "dimensao": "E/I"
+    },
+    {
+      "id": 10,
+      "pergunta": "Eu prefiro trabalhar com:",
+      "opcoes": [
+        { "letra": "S", "texto": "Dados concretos, experiências passadas e métodos comprovados" },
+        { "letra": "N", "texto": "Teorias, conceitos abstratos e novas possibilidades" }
+      ],
+      "dimensao": "S/N"
+    }
+  ],
+  "values": [
+    {
+      "id": 1,
+      "pergunta": "O que é mais importante para você na vida?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Alcançar meus objetivos e ter sucesso profissional" },
+        { "valor": "Relacionamentos", "texto": "Cultivar conexões significativas com pessoas" },
+        { "valor": "Criatividade", "texto": "Expressar minha criatividade e inovação" },
+        { "valor": "Segurança", "texto": "Ter estabilidade financeira e emocional" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "Qual dessas situações o deixaria mais frustrado?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Não conseguir atingir uma meta importante" },
+        { "valor": "Relacionamentos", "texto": "Sentir-se isolado ou rejeitado pelos outros" },
+        { "valor": "Criatividade", "texto": "Ser forçado a seguir regras rígidas sem flexibilidade" },
+        { "valor": "Segurança", "texto": "Enfrentar incerteza ou mudanças drásticas" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Como você prefere passar seu tempo livre?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Trabalhando em projetos pessoais para crescimento" },
+        { "valor": "Relacionamentos", "texto": "Com amigos e família, criando memórias juntos" },
+        { "valor": "Criatividade", "texto": "Explorando novas ideias, hobbies artísticos ou intelectuais" },
+        { "valor": "Segurança", "texto": "Relaxando em um ambiente confortável e previsível" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Qual é seu maior motivador no trabalho?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Reconhecimento, promoção e progresso na carreira" },
+        { "valor": "Relacionamentos", "texto": "Trabalhar com um time unido e colaborativo" },
+        { "valor": "Criatividade", "texto": "Ter liberdade para inovar e experimentar novas abordagens" },
+        { "valor": "Segurança", "texto": "Ter um trabalho estável com benefícios e segurança" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Se pudesse mudar uma coisa no mundo, seria:",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Criar mais oportunidades para as pessoas alcançarem seus sonhos" },
+        { "valor": "Relacionamentos", "texto": "Aumentar a empatia e a compreensão entre as pessoas" },
+        { "valor": "Criatividade", "texto": "Permitir que as pessoas sejam mais criativas e inovadoras" },
+        { "valor": "Segurança", "texto": "Garantir segurança e bem-estar para todos" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Qual tipo de ambiente o torna mais feliz?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Um ambiente competitivo onde posso demonstrar minha competência" },
+        { "valor": "Relacionamentos", "texto": "Um ambiente acolhedor onde as pessoas se cuidam mutuamente" },
+        { "valor": "Criatividade", "texto": "Um ambiente dinâmico e cheio de possibilidades novas" },
+        { "valor": "Segurança", "texto": "Um ambiente calmo, previsível e bem organizado" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Quando toma decisões importantes, o que pesa mais?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Como isso vai me ajudar a alcançar meus objetivos" },
+        { "valor": "Relacionamentos", "texto": "Como isso vai afetar as pessoas que amo" },
+        { "valor": "Criatividade", "texto": "Se isso me permite ser autêntico e criativo" },
+        { "valor": "Segurança", "texto": "Se isso é seguro e previsível" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "O que você mais valoriza em uma amizade?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Amigos que me desafiam a ser melhor" },
+        { "valor": "Relacionamentos", "texto": "Amigos que realmente me entendem e apoiam" },
+        { "valor": "Criatividade", "texto": "Amigos que pensam diferente e me inspiram" },
+        { "valor": "Segurança", "texto": "Amigos leais e confiáveis que sempre estarão lá" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Qual é seu maior sonho?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Ser reconhecido como um líder ou especialista na minha área" },
+        { "valor": "Relacionamentos", "texto": "Ter uma vida familiar feliz e relacionamentos significativos" },
+        { "valor": "Criatividade", "texto": "Deixar um legado criativo que inspire outros" },
+        { "valor": "Segurança", "texto": "Ter uma vida tranquila e segura com as pessoas que amo" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Como você gostaria de ser lembrado?",
+      "opcoes": [
+        { "valor": "Realização", "texto": "Como alguém que alcançou grandes coisas e deixou um impacto" },
+        { "valor": "Relacionamentos", "texto": "Como alguém que amou e foi amado profundamente" },
+        { "valor": "Criatividade", "texto": "Como alguém que criou algo belo e original" },
+        { "valor": "Segurança", "texto": "Como alguém confiável, leal e que cuidou bem dos seus" }
+      ]
+    }
+  ],
+  "multiple_intelligences": [
+    {
+      "id": 1,
+      "pergunta": "Quando preciso resolver um problema, eu:",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Analiso dados, números e padrões lógicos" },
+        { "inteligencia": "Linguística", "texto": "Uso palavras, discussão e escrita para explorar" },
+        { "inteligencia": "Espacial", "texto": "Visualizo mentalmente e penso em imagens" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Uso meu corpo ou faço experimentos práticos" }
+      ]
+    },
+    {
+      "id": 2,
+      "pergunta": "Qual atividade o deixa mais absorto e feliz?",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Ouvir, cantar ou tocar música" },
+        { "inteligencia": "Interpessoal", "texto": "Conversar, colaborar e entender outras pessoas" },
+        { "inteligencia": "Intrapessoal", "texto": "Refletir, meditar e explorar meus pensamentos" },
+        { "inteligencia": "Naturalista", "texto": "Estar na natureza e observar o mundo natural" }
+      ]
+    },
+    {
+      "id": 3,
+      "pergunta": "Como você aprende melhor?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Através de lógica, fórmulas e sistemas estruturados" },
+        { "inteligencia": "Linguística", "texto": "Através de leitura, escrita e discussão" },
+        { "inteligencia": "Espacial", "texto": "Através de diagramas, mapas e visualizações" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Através de prática, movimento e experiência direta" }
+      ]
+    },
+    {
+      "id": 4,
+      "pergunta": "Qual dessas profissões mais o atrai?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Cientista, programador, engenheiro, contador" },
+        { "inteligencia": "Linguística", "texto": "Escritor, jornalista, professor, advogado" },
+        { "inteligencia": "Espacial", "texto": "Arquiteto, designer, piloto, artista visual" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Atleta, dançarino, cirurgião, artesão" }
+      ]
+    },
+    {
+      "id": 5,
+      "pergunta": "Quando criança, você gostava de:",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Cantar, dançar ou brincar com sons" },
+        { "inteligencia": "Interpessoal", "texto": "Brincar em grupo, liderar ou ajudar outros" },
+        { "inteligencia": "Intrapessoal", "texto": "Brincar sozinho, imaginar e sonhar acordado" },
+        { "inteligencia": "Naturalista", "texto": "Explorar a natureza, coletar coisas, observar animais" }
+      ]
+    },
+    {
+      "id": 6,
+      "pergunta": "Qual é sua maior força?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Resolver problemas complexos e pensar criticamente" },
+        { "inteligencia": "Linguística", "texto": "Comunicar ideias claramente e persuadir pessoas" },
+        { "inteligencia": "Espacial", "texto": "Visualizar soluções e pensar em 3D" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Coordenação, destreza e controle do corpo" }
+      ]
+    },
+    {
+      "id": 7,
+      "pergunta": "Em um projeto de grupo, você naturalmente:",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Cria harmonia e ritmo no trabalho do grupo" },
+        { "inteligencia": "Interpessoal", "texto": "Facilita comunicação e mantém o grupo unido" },
+        { "inteligencia": "Intrapessoal", "texto": "Reflete sobre objetivos e oferece perspectiva pessoal" },
+        { "inteligencia": "Naturalista", "texto": "Vê padrões e conexões entre diferentes elementos" }
+      ]
+    },
+    {
+      "id": 8,
+      "pergunta": "O que mais o frustra em um trabalho?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Falta de lógica ou inconsistências nos processos" },
+        { "inteligencia": "Linguística", "texto": "Comunicação pobre ou falta de clareza" },
+        { "inteligencia": "Espacial", "texto": "Ambientes desorganizados ou sem criatividade visual" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Ficar sentado demais sem movimento ou ação" }
+      ]
+    },
+    {
+      "id": 9,
+      "pergunta": "Como você gasta seu dinheiro de lazer?",
+      "opcoes": [
+        { "inteligencia": "Musical", "texto": "Concertos, aulas de música, instrumentos" },
+        { "inteligencia": "Interpessoal", "texto": "Viagens, eventos sociais, experiências com amigos" },
+        { "inteligencia": "Intrapessoal", "texto": "Retiros, livros, cursos de autoconhecimento" },
+        { "inteligencia": "Naturalista", "texto": "Viagens para natureza, parques, ecoturismo" }
+      ]
+    },
+    {
+      "id": 10,
+      "pergunta": "Qual é seu hobby favorito?",
+      "opcoes": [
+        { "inteligencia": "Lógica-Matemática", "texto": "Quebra-cabeças, jogos de estratégia, programação" },
+        { "inteligencia": "Linguística", "texto": "Leitura, escrita, podcasts, discussões" },
+        { "inteligencia": "Espacial", "texto": "Desenho, pintura, fotografia, design" },
+        { "inteligencia": "Corporal-Cinestésica", "texto": "Esportes, dança, yoga, atividades ao ar livre" }
+      ]
+    }
+  ]
+}
