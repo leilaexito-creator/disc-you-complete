@@ -13,7 +13,7 @@ import DiscResults from './pages/DiscResults';
 import HistoryPanel from './pages/HistoryPanel';
 import Professions from './pages/Professions';
 import JobSearch from './pages/JobSearch';
-import AiCoaching from './pages/AiCoaching';
+import AICoaching from './pages/AICoaching';
 import PdfReport from './pages/PdfReport';
 import ReportGenerator from './pages/ReportGenerator';
 import SignUp from './pages/SignUp';
@@ -183,7 +183,7 @@ function Router({ currentLang }: { currentLang: Language }) {
       <Route path="/history" component={HistoryPanel} />
       <Route path="/professions" component={Professions} />
       <Route path="/jobs" component={JobSearch} />
-      <Route path="/coaching" component={AiCoaching} />
+      <Route path="/coaching" component={AICoaching} />
       <Route path="/report" component={PdfReport} />
       <Route path="/report-generator" component={ReportGenerator} />
       <Route path="/signup" component={SignUp} />
